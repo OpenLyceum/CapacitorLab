@@ -38,6 +38,7 @@ import { VoltmeterNode } from "../../common/view/meters/VoltmeterNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { MultipleCapacitorsModel } from "../model/MultipleCapacitorsModel.js";
 import { MultipleCapacitorsCircuitNode } from "./MultipleCapacitorsCircuitNode.js";
+import { MultipleCapacitorsScreenSummaryContent } from "./MultipleCapacitorsScreenSummaryContent.js";
 
 export class MultipleCapacitorsScreenView extends CapacitorLabScreenView {
   private readonly circuitNodes: ReadonlyMap<Circuit, MultipleCapacitorsCircuitNode>;
@@ -45,7 +46,7 @@ export class MultipleCapacitorsScreenView extends CapacitorLabScreenView {
   private readonly model: MultipleCapacitorsModel;
 
   public constructor(model: MultipleCapacitorsModel, options?: ScreenViewOptions) {
-    super(model, options);
+    super(model, { ...options, screenSummaryContent: new MultipleCapacitorsScreenSummaryContent(model) });
 
     this.model = model;
     const strings = StringManager.getInstance();
