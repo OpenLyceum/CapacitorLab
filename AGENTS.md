@@ -98,4 +98,4 @@ npm run test:fuzz:quick
 
 ## Compliance carve-outs
 
-None.
+- `skill:keyboard-help-sections`: `IntroductionScreenView` and `DielectricScreenView` share `common/view/SingleCapacitorScreenView.ts`, which builds `DielectricPropertiesControlPanel` (the material ComboBox) only when `dielectricVisible` is true, so the Introduction screen has no ComboBox.
