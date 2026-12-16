@@ -12,12 +12,12 @@
   },
   "meters": {
     "title": "Mesures",
-    "capacitance": "Capacitance",
+    "capacitance": "Capacité",
     "plateCharge": "Charge plaque",
     "plateChargeTop": "Charge plaque (haut)",
     "storedEnergy": "Energie stockée",
-    "totalCapacitance": "Total Capacitance",
-    "storedCharge": "Stored Charge",
+    "totalCapacitance": "Capacité totale",
+    "storedCharge": "Charge stockée",
     "voltmeter": "Voltmètre",
     "electricFieldDetector": "Détecteur de champ électrique",
     "zero": "0"
