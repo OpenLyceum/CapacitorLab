@@ -7,9 +7,32 @@ pseudo-3D conventions but intentionally has no dielectric model.
 
 ## Architecture
 
+```text
+src/
+  main.ts                     wires preferences and the three screens
+  CapacitorLabConstants.ts    ranges, defaults, model spacings, and per-module layout settings
+  CapacitorLabColors.ts       all ProfileColorProperty instances
+  introduction/               IntroductionScreen, IntroductionModel, IntroductionScreenView,
+                              IntroductionScreenSummaryContent, IntroductionKeyboardHelpContent
+  dielectric/                 DielectricScreen, DielectricModel, DielectricScreenView,
+                              DielectricScreenSummaryContent, DielectricKeyboardHelpContent
+  multiple-capacitors/        MultipleCapacitorsScreen, MultipleCapacitorsModel,
+                              MultipleCapacitorsScreenView, MultipleCapacitorsCircuitNode,
+                              MultipleCapacitorsScreenSummaryContent, MultipleCapacitorsKeyboardHelpContent
+  common/model/               CapacitorLabModel, SingleCapacitorModel, Capacitor, Battery,
+                              circuit/, wire/, shapes/, meter/, CLModelViewTransform3D
+  common/view/                SingleCapacitorScreenView, CapacitorLabScreenView,
+                              controls/, drag/, meters/, charge/E-field nodes, disposeChildren.ts
+  preferences/                CapacitorLabPreferencesModel, CapacitorLabPreferencesNode,
+                              capacitorLabQueryParameters (no sim-specific query params yet)
+```
+
 `CapacitorLabModel` owns the current circuit, world bounds, and five meters. `SingleCapacitorModel`
 specializes it for Introduction and Dielectric; those screens differ by constructor configuration.
 `MultipleCapacitorsModel` owns seven persistent circuit models and exposes the selected circuit.
+Circuit subclasses under `src/common/model/circuit/` require initialized electrical state, and
+derived properties such as capacitor plate size (`Capacitor.ts`) and voltmeter reading
+(`Voltmeter.ts`) are exposed read-only.
 
 The physics model is entirely in `src/common/model/`. It includes component shapes because the
 voltmeter and electric-field probes determine readings by intersecting their model-space shapes with
@@ -45,24 +68,43 @@ the control column. Model units remain metres throughout.
 
 Pointer and keyboard drag listeners drive the same model properties. Arrow/WASD movement works for
 plate, separation, dielectric, meter-body, and probe interactions; Shift provides finer movement.
-Keyboard help documents both sliders and movable objects. Each screen summary describes its real
-play/control areas and derives a live capacitance, charge, and energy paragraph from meter properties.
+Keyboard help documents both sliders and movable objects. Each screen has its own
+`*ScreenSummaryContent` class (`IntroductionScreenSummaryContent`, `DielectricScreenSummaryContent`,
+and `MultipleCapacitorsScreenSummaryContent`) sharing `src/common/view/currentDetails.ts` to derive
+a live capacitance, charge, and energy paragraph from meter properties. `pdomOrder` is applied on
+wrapper nodes rather than directly on `ScreenView`.
+
+## Disposal and object lifetime
+
+- Screen models (`IntroductionModel`, `DielectricModel`, `MultipleCapacitorsModel`,
+  `SingleCapacitorModel`), their owned meters (`BarMeter`, `Voltmeter`, `EFieldDetector`), and
+  `WorldPositionProperty` implement `dispose()` and are verified for garbage collection in
+  `tests/memory-leak.test.ts`.
+- View nodes that rebuild children at runtime (`PlateChargeNode`, `DielectricExcessChargeNode`,
+  `DielectricTotalChargeNode`, and `EFieldNode`) dispose replaced child trees via
+  `src/common/view/disposeChildren.ts` so global color-Property links do not leak.
+- Top-level screen views, circuit containers, and control panels live for the lifetime of the sim
+  and do not implement `dispose()`.
 
 ## Verification
 
-Vitest covers capacitor equations, calibration extremes, circuit totals, probe geometry, resets, and
-screen-model wiring. The memory-leak suite disposes an `IntroductionModel` and checks that it is
-garbage-collected. Playwright fuzzes all three screens with assertions enabled.
-
-Object lifetime: the screen models, their circuits, and every view node are created once and live as
-long as the sim, so they link to each other without unlinking and have no `dispose()`. Only objects
-created and removed at runtime need cleanup, and this sim has none.
+- Unit tests (`npm test`, Vitest): `tests/common/model/Capacitor.test.ts`,
+  `tests/common/model/CLCalibration.test.ts`, `tests/common/model/circuit/circuits.test.ts`,
+  `tests/common/model/screenModels.test.ts`, `tests/common/view/DielectricNode.test.ts`, and
+  `tests/memory-leak.test.ts`.
+- Physics check: `npm run test:physics` runs `node scripts/physics-check.ts` directly on Node 26.
+- Soak & fuzz: `tests/soak/headless.soak.ts` (`npm run test:soak:headless`),
+  `tests/soak/browser.spec.ts` (`npm run test:soak:browser`), and `tests/fuzz/fuzz.spec.ts`
+  (`npm run test:fuzz`, `?ea`).
+- Architecture & lint plugins: `tests/architecture.node-test.ts` and
+  `tests/biome-plugins.node-test.ts` (`npm run test:architecture`).
 
 Use:
 
 ```bash
 npm run check
 npm run lint
+npm run check:architecture
 npm test
 npm run build
 npm run test:fuzz:quick

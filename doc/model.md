@@ -104,6 +104,6 @@ are omitted. Circuit changes are electrically instantaneous. Animated current ar
 
 ## References
 
-- PhET Java Capacitor Lab `doc/model.txt` and `model/Capacitor.java` (authoritative).
+- Upstream PhET Java Capacitor Lab (`doc/model.txt` and `model/Capacitor.java` in the Java source; authoritative).
 - `veillette/simulations/capacitor-lab`, an earlier Backbone/PixiJS web port.
 - PhET Capacitor Lab: Basics for the overlapping vacuum-capacitor model and modern presentation.
