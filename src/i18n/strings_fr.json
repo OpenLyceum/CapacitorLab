@@ -25,7 +25,7 @@
   "dielectricPanel": {
     "material": "Matériau",
     "constant": "Constante diélectrique",
-    "offset": "Offset",
+    "offset": "Décalage",
     "charges": "Charges du diélectrique",
     "hideAllCharges": "Masquer les charges",
     "showAllCharges": "Montrer les charges",

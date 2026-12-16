@@ -34,7 +34,7 @@
   "materials": {
     "custom": "personalizado",
     "glass": "vidrio",
-    "paper": "paper",
+    "paper": "papel",
     "teflon": "teflón"
   },
   "circuits": {
