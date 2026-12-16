@@ -60,6 +60,7 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
             customMaterial.dielectricConstantProperty,
             DIELECTRIC_CONSTANT_RANGE,
             {
+              accessibleName: panelStrings.constantStringProperty,
               titleNodeOptions: { font: CONTROL_LABEL_FONT, fill: CapacitorLabColors.textColorProperty },
               numberDisplayOptions: { textOptions: { font: CONTROL_LABEL_FONT }, decimalPlaces: 1 },
               sliderOptions: { thumbFill: CapacitorLabColors.dragHandleColorProperty },

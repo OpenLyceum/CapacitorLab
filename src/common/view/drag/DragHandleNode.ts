@@ -71,6 +71,9 @@ export function setDragHandleAccessibleValue(
 ): void {
   const patternProperty = StringManager.getInstance().getPatternStrings().valueUnitsStringProperty;
   arrow.ariaRole = "slider";
+  // A slider role is not named from its inner text, so mirror the accessible name into aria-label.
+  // Callers set accessibleName before calling this.
+  arrow.ariaLabel = arrow.accessibleName;
   arrow.setPDOMAttribute("aria-valuemin", toDisplayValue(min));
   arrow.setPDOMAttribute("aria-valuemax", toDisplayValue(max));
   Multilink.multilink(
