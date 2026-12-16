@@ -8,6 +8,7 @@
 
 import {
   BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   MoveDraggableItemsKeyboardHelpSection,
   SliderControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
@@ -16,7 +17,7 @@ import {
 export class DielectricKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
     const leftColumn = [new SliderControlsKeyboardHelpSection(), new MoveDraggableItemsKeyboardHelpSection()];
-    const rightColumn = [new BasicActionsKeyboardHelpSection()];
+    const rightColumn = [new ComboBoxKeyboardHelpSection(), new BasicActionsKeyboardHelpSection()];
 
     super(leftColumn, rightColumn);
   }

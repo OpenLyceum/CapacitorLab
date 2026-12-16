@@ -46,7 +46,10 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
         createNode: () => new Text(material.nameProperty, { font: CONTROL_LABEL_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
       })),
       listParent,
-      CAPACITOR_LAB_COMBO_BOX_OPTIONS,
+      {
+        ...CAPACITOR_LAB_COMBO_BOX_OPTIONS,
+        accessibleName: panelStrings.materialStringProperty,
+      },
     );
 
     // The custom material owns the only mutable constant, so the slider always
@@ -91,6 +94,7 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
       {
         spacing: DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS.CHARGE_VIEW_BUTTONS_SPACING,
         radioButtonOptions: { radius: DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS.CHARGE_VIEW_BUTTONS_RADIUS },
+        accessibleName: panelStrings.chargesStringProperty,
       },
     );
 

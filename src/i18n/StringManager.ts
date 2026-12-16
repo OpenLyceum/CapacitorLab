@@ -148,7 +148,7 @@ export class StringManager {
     return stringProperties.plateChargeControl;
   }
 
-  /** E-field detector body: title, vector checkboxes, values, zoom. */
+  /** E-field detector body: title, vector checkboxes, values. */
   public getEFieldDetectorStrings() {
     return stringProperties.eFieldDetector;
   }
