@@ -125,6 +125,15 @@
         "interactionHint": "Select a circuit and give its capacitors different values to compare total capacitance, stored charge, and energy."
       },
       "currentDetails": "{{circuit}} circuit. Total capacitance {{capacitance}} F. Stored charge {{charge}} C. Stored energy {{energy}} J."
+    },
+    "responses": {
+      "batteryConnected": "Battery connected. Plate voltage is held constant by the battery.",
+      "batteryDisconnected": "Battery disconnected. Plate charge is held constant.",
+      "batteryVoltageZero": "Battery voltage at zero. Plates are uncharged.",
+      "batteryVoltagePositive": "Top plate positive, battery at {{value}} volts.",
+      "batteryVoltageNegative": "Top plate negative, battery at {{value}} volts.",
+      "dielectricMaterialChanged": "Dielectric material set to {{material}}, dielectric constant {{constant}}.",
+      "circuitSelected": "{{circuit}} circuit selected."
     }
   }
 }

@@ -15,13 +15,17 @@ import { BATTERY_CONNECTION_BUTTON_SETTINGS } from "../../../CapacitorLabConstan
 import { DerivedProperty } from "scenerystack/axon";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { TextPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../../i18n/StringManager.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../CapacitorLabButtonOptions.js";
 import type { SingleCircuit } from "../../model/circuit/SingleCircuit.js";
 
 export class BatteryConnectionButton extends TextPushButton {
+  private readonly disposeBatteryConnectionButton: () => void;
+
   public constructor(circuit: SingleCircuit) {
     const strings = StringManager.getInstance().getBatteryStrings();
+    const responses = StringManager.getInstance().getA11yResponses();
     const labelProperty = new DerivedProperty(
       [circuit.batteryConnectedProperty, strings.connectStringProperty, strings.disconnectStringProperty],
       (connected: boolean, connect: string, disconnect: string) => (connected ? disconnect : connect),
@@ -35,5 +39,24 @@ export class BatteryConnectionButton extends TextPushButton {
         circuit.batteryConnectedProperty.value = !circuit.batteryConnectedProperty.value;
       },
     });
+
+    const utterance = new Utterance();
+    const connectionListener = (connected: boolean) => {
+      utterance.alert = connected
+        ? responses.batteryConnectedStringProperty.value
+        : responses.batteryDisconnectedStringProperty.value;
+      this.addAccessibleContextResponse(utterance);
+    };
+    circuit.batteryConnectedProperty.lazyLink(connectionListener);
+
+    this.disposeBatteryConnectionButton = () => {
+      circuit.batteryConnectedProperty.unlink(connectionListener);
+      labelProperty.dispose();
+    };
+  }
+
+  public override dispose(): void {
+    this.disposeBatteryConnectionButton();
+    super.dispose();
   }
 }

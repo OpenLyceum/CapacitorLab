@@ -125,6 +125,15 @@
         "interactionHint": "Choisissez un circuit et donnez des valeurs différentes aux condensateurs pour comparer capacitance totale, charge et énergie."
       },
       "currentDetails": "Circuit {{circuit}}. Capacitance totale {{capacitance}} F. Charge stockée {{charge}} C. Énergie stockée {{energy}} J."
+    },
+    "responses": {
+      "batteryConnected": "Batterie connectée. La tension entre les plaques est maintenue constante par la batterie.",
+      "batteryDisconnected": "Batterie déconnectée. La charge des plaques est maintenue constante.",
+      "batteryVoltageZero": "Tension de la pile à zéro. Les plaques sont déchargées.",
+      "batteryVoltagePositive": "Plaque supérieure positive, pile à {{value}} volts.",
+      "batteryVoltageNegative": "Plaque supérieure négative, pile à {{value}} volts.",
+      "dielectricMaterialChanged": "Matériau diélectrique réglé sur {{material}}, constante diélectrique {{constant}}.",
+      "circuitSelected": "Circuit {{circuit}} sélectionné."
     }
   }
 }

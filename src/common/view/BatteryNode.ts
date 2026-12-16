@@ -50,6 +50,7 @@ export class BatteryNode extends Node {
 
     const strings = StringManager.getInstance();
     const unitStrings = strings.getUnitStrings();
+    const responses = strings.getA11yResponses();
     const valueUnitsPattern = strings.getPatternStrings().valueUnitsStringProperty;
 
     const slider = new VSlider(battery.voltageProperty, BATTERY_VOLTAGE_RANGE, {
@@ -65,6 +66,17 @@ export class BatteryNode extends Node {
           value: toFixed(value ?? 0, 2),
           units: unitStrings.voltsStringProperty.value,
         }),
+      pdomCreateContextResponseAlert: () => {
+        const voltage = battery.voltageProperty.value;
+        if (voltage === 0) {
+          return responses.batteryVoltageZeroStringProperty.value;
+        }
+        const pattern =
+          voltage > 0
+            ? responses.batteryVoltagePositiveStringProperty.value
+            : responses.batteryVoltageNegativeStringProperty.value;
+        return StringUtils.fillIn(pattern, { value: toFixed(Math.abs(voltage), 2) });
+      },
       pdomDependencies: [valueUnitsPattern, unitStrings.voltsStringProperty],
       thumbFill: CapacitorLabColors.dragHandleColorProperty,
       thumbFillHighlighted: CapacitorLabColors.dragHandleHighlightColorProperty,

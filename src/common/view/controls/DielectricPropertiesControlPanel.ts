@@ -15,9 +15,12 @@ import { DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS } from "../../../Capacitor
  */
 
 import { DerivedProperty, type Property } from "scenerystack/axon";
+import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Text, VBox } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
 import { AquaRadioButtonGroup, ComboBox } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import CapacitorLabColors from "../../../CapacitorLabColors.js";
 import { DIELECTRIC_CONSTANT_RANGE } from "../../../CapacitorLabConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
@@ -29,6 +32,8 @@ import type { DielectricMaterial } from "../../model/DielectricMaterial.js";
 import { CONTROL_LABEL_FONT, createControlTitle } from "./controlFonts.js";
 
 export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
+  private readonly disposeDielectricPanel: () => void;
+
   public constructor(
     capacitor: Capacitor,
     materials: readonly DielectricMaterial[],
@@ -38,6 +43,7 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
     const strings = StringManager.getInstance();
     const panelStrings = strings.getDielectricPanelStrings();
     const screenStrings = strings.getScreenNames();
+    const responses = strings.getA11yResponses();
 
     const materialComboBox = new ComboBox(
       capacitor.dielectricMaterialProperty,
@@ -111,6 +117,24 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
         ],
       }),
     );
+
+    const materialUtterance = new Utterance();
+    const materialListener = (material: DielectricMaterial) => {
+      materialUtterance.alert = StringUtils.fillIn(responses.dielectricMaterialChangedStringProperty.value, {
+        material: material.nameProperty.value,
+        constant: toFixed(material.dielectricConstantProperty.value, 1),
+      });
+      materialComboBox.addAccessibleContextResponse(materialUtterance);
+    };
+    capacitor.dielectricMaterialProperty.lazyLink(materialListener);
+    this.disposeDielectricPanel = () => {
+      capacitor.dielectricMaterialProperty.unlink(materialListener);
+    };
+  }
+
+  public override dispose(): void {
+    this.disposeDielectricPanel();
+    super.dispose();
   }
 }
 

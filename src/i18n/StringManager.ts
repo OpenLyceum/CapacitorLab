@@ -108,6 +108,11 @@ export class StringManager {
     return stringProperties.a11y.common;
   }
 
+  /** Accessible context responses announced on main interactions. */
+  public getA11yResponses() {
+    return stringProperties.a11y.responses;
+  }
+
   /** "View" control panel: plate charges and electric field line checkboxes. */
   public getViewStrings() {
     return stringProperties.view;
