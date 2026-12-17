@@ -39,13 +39,12 @@ export class CircuitChoiceControl extends CapacitorLabPanel {
       },
     );
 
-    super(
-      new VBox({
-        align: "left",
-        spacing: CIRCUIT_CHOICE_CONTROL_SETTINGS.CONSTRUCTOR_SPACING,
-        children: [createControlTitle(StringManager.getInstance().getCircuitStrings().titleStringProperty), buttons],
-      }),
-    );
+    const content = new VBox({
+      align: "left",
+      spacing: CIRCUIT_CHOICE_CONTROL_SETTINGS.CONSTRUCTOR_SPACING,
+      children: [createControlTitle(StringManager.getInstance().getCircuitStrings().titleStringProperty), buttons],
+    });
+    super(content);
 
     const circuitUtterance = new Utterance();
     const circuitListener = (circuit: Circuit) => {
@@ -57,6 +56,8 @@ export class CircuitChoiceControl extends CapacitorLabPanel {
     currentCircuitProperty.lazyLink(circuitListener);
     this.disposeCircuitChoiceControl = () => {
       currentCircuitProperty.unlink(circuitListener);
+      // The radio buttons and title link to the circuits and string Properties, which outlive this panel.
+      content.disposeSubtree();
     };
   }
 

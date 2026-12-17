@@ -61,6 +61,10 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
     // The custom material owns the only mutable constant, so the slider always
     // drives it — and is disabled while a real material is selected.
     const customMaterial = materials.find((material) => material.isCustom);
+    const constantEnabledProperty = new DerivedProperty(
+      [capacitor.dielectricMaterialProperty],
+      (material: DielectricMaterial) => material.isCustom,
+    );
     const constantControl =
       customMaterial === undefined
         ? new Node()
@@ -74,10 +78,7 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
               numberDisplayOptions: { textOptions: { font: CONTROL_LABEL_FONT }, decimalPlaces: 1 },
               sliderOptions: { thumbFill: CapacitorLabColors.dragHandleColorProperty },
               delta: DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS.CONSTANT_CONTROL_DELTA,
-              enabledProperty: new DerivedProperty(
-                [capacitor.dielectricMaterialProperty],
-                (material: DielectricMaterial) => material.isCustom,
-              ),
+              enabledProperty: constantEnabledProperty,
             },
           );
 
@@ -104,19 +105,18 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
       },
     );
 
-    super(
-      new VBox({
-        align: "left",
-        spacing: DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS.CONSTRUCTOR_SPACING,
-        children: [
-          createControlTitle(screenStrings.dielectricStringProperty),
-          materialComboBox,
-          constantControl,
-          createControlTitle(panelStrings.chargesStringProperty),
-          chargeViewButtons,
-        ],
-      }),
-    );
+    const content = new VBox({
+      align: "left",
+      spacing: DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS.CONSTRUCTOR_SPACING,
+      children: [
+        createControlTitle(screenStrings.dielectricStringProperty),
+        materialComboBox,
+        constantControl,
+        createControlTitle(panelStrings.chargesStringProperty),
+        chargeViewButtons,
+      ],
+    });
+    super(content);
 
     const materialUtterance = new Utterance();
     const materialListener = (material: DielectricMaterial) => {
@@ -129,6 +129,10 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
     capacitor.dielectricMaterialProperty.lazyLink(materialListener);
     this.disposeDielectricPanel = () => {
       capacitor.dielectricMaterialProperty.unlink(materialListener);
+      // The controls and titles link to model and string Properties that outlive this panel,
+      // and the combo box's list lives in listParent.
+      content.disposeSubtree();
+      constantEnabledProperty.dispose();
     };
   }
 
