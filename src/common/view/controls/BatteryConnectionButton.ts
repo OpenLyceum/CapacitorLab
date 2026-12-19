@@ -25,7 +25,7 @@ export class BatteryConnectionButton extends TextPushButton {
 
   public constructor(circuit: SingleCircuit) {
     const strings = StringManager.getInstance().getBatteryStrings();
-    const responses = StringManager.getInstance().getA11yResponses();
+    const responses = StringManager.getInstance().getCommonA11yStrings().responses;
     const labelProperty = new DerivedProperty(
       [circuit.batteryConnectedProperty, strings.connectStringProperty, strings.disconnectStringProperty],
       (connected: boolean, connect: string, disconnect: string) => (connected ? disconnect : connect),

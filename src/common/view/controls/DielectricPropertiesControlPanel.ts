@@ -43,7 +43,7 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
     const strings = StringManager.getInstance();
     const panelStrings = strings.getDielectricPanelStrings();
     const screenStrings = strings.getScreenNames();
-    const responses = strings.getA11yResponses();
+    const responses = strings.getCommonA11yStrings().responses;
 
     const materialComboBox = new ComboBox(
       capacitor.dielectricMaterialProperty,

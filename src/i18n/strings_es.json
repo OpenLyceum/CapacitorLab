@@ -85,9 +85,6 @@
     "capacitorSubscript": "C<sub>{{number}}</sub>",
     "scientific": "{{mantissa}} × 10<sup>{{exponent}}</sup> {{units}}"
   },
-  "preferences": {
-    "title": "Simulación"
-  },
   "a11y": {
     "common": {
       "voltmeterBody": "Cuerpo del voltímetro",
@@ -100,7 +97,16 @@
       "scientific": "{{mantissa}} por 10 elevado a {{exponent}}",
       "plateChargeSlider": "Carga de la placa",
       "squareMillimeters": "milímetros cuadrados",
-      "noConnection": "Sin conexión"
+      "noConnection": "Sin conexión",
+      "responses": {
+        "batteryConnected": "Batería conectada. La batería mantiene constante el voltaje entre las placas.",
+        "batteryDisconnected": "Batería desconectada. La carga de las placas se mantiene constante.",
+        "batteryVoltageZero": "Voltaje de la batería en cero. Las placas están descargadas.",
+        "batteryVoltagePositive": "Placa superior positiva, batería en {{value}} voltios.",
+        "batteryVoltageNegative": "Placa superior negativa, batería en {{value}} voltios.",
+        "dielectricMaterialChanged": "Material dieléctrico ajustado a {{material}}, constante dieléctrica {{constant}}.",
+        "circuitSelected": "Circuito {{circuit}} seleccionado."
+      }
     },
     "introduction": {
       "screenSummary": {
@@ -125,15 +131,9 @@
         "interactionHint": "Selecciona un circuito y asigna valores diferentes para comparar capacitancia total, carga almacenada y energía."
       },
       "currentDetails": "Circuito {{circuit}}. Capacitancia total {{capacitance}} F. Carga almacenada {{charge}} C. Energía almacenada {{energy}} J."
-    },
-    "responses": {
-      "batteryConnected": "Batería conectada. La batería mantiene constante el voltaje entre las placas.",
-      "batteryDisconnected": "Batería desconectada. La carga de las placas se mantiene constante.",
-      "batteryVoltageZero": "Voltaje de la batería en cero. Las placas están descargadas.",
-      "batteryVoltagePositive": "Placa superior positiva, batería en {{value}} voltios.",
-      "batteryVoltageNegative": "Placa superior negativa, batería en {{value}} voltios.",
-      "dielectricMaterialChanged": "Material dieléctrico ajustado a {{material}}, constante dieléctrica {{constant}}.",
-      "circuitSelected": "Circuito {{circuit}} seleccionado."
     }
+  },
+  "preferences": {
+    "title": "Simulación"
   }
 }
