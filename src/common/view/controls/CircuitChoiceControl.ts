@@ -22,7 +22,7 @@ export class CircuitChoiceControl extends CapacitorLabPanel {
   private readonly disposeCircuitChoiceControl: () => void;
 
   public constructor(circuits: readonly Circuit[], currentCircuitProperty: Property<Circuit>) {
-    const responses = StringManager.getInstance().getA11yResponses();
+    const responses = StringManager.getInstance().getCommonA11yStrings().responses;
     const buttons = new AquaRadioButtonGroup<Circuit>(
       currentCircuitProperty,
       circuits.map((circuit) => ({

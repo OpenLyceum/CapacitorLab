@@ -50,7 +50,7 @@ export class BatteryNode extends Node {
 
     const strings = StringManager.getInstance();
     const unitStrings = strings.getUnitStrings();
-    const responses = strings.getA11yResponses();
+    const responses = strings.getCommonA11yStrings().responses;
     const valueUnitsPattern = strings.getPatternStrings().valueUnitsStringProperty;
 
     const slider = new VSlider(battery.voltageProperty, BATTERY_VOLTAGE_RANGE, {
