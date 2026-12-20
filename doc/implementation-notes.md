@@ -1,31 +1,8 @@
-# Implementation Notes — Capacitor Lab
+# Capacitor Lab — Implementation Notes
 
-This is a TypeScript/SceneryStack port of PhET's retired Java Capacitor Lab. The Java source is the
-authority for physics and feature scope. The Backbone/PixiJS port in `veillette/simulations` is a
-secondary check for browser behavior, while PhET's Capacitor Lab: Basics supplies modern reusable
-pseudo-3D conventions but intentionally has no dielectric model.
+See the [model](model.md) for the air and slab contributions and network reductions.
 
 ## Architecture
-
-```text
-src/
-  main.ts                     wires preferences and the three screens
-  CapacitorLabConstants.ts    ranges, defaults, model spacings, and per-module layout settings
-  CapacitorLabColors.ts       all ProfileColorProperty instances
-  introduction/               IntroductionScreen, IntroductionModel, IntroductionScreenView,
-                              IntroductionScreenSummaryContent, IntroductionKeyboardHelpContent
-  dielectric/                 DielectricScreen, DielectricModel, DielectricScreenView,
-                              DielectricScreenSummaryContent, DielectricKeyboardHelpContent
-  multiple-capacitors/        MultipleCapacitorsScreen, MultipleCapacitorsModel,
-                              MultipleCapacitorsScreenView, MultipleCapacitorsCircuitNode,
-                              MultipleCapacitorsScreenSummaryContent, MultipleCapacitorsKeyboardHelpContent
-  common/model/               CapacitorLabModel, SingleCapacitorModel, Capacitor, Battery,
-                              circuit/, wire/, shapes/, meter/, CLModelViewTransform3D
-  common/view/                SingleCapacitorScreenView, CapacitorLabScreenView,
-                              controls/, drag/, meters/, charge/E-field nodes, disposeChildren.ts
-  preferences/                CapacitorLabPreferencesModel, CapacitorLabPreferencesNode,
-                              capacitorLabQueryParameters (no sim-specific query params yet)
-```
 
 `CapacitorLabModel` owns the current circuit, world bounds, and five meters. `SingleCapacitorModel`
 specializes it for Introduction and Dielectric; those screens differ by constructor configuration.
@@ -34,14 +11,21 @@ Circuit subclasses under `src/common/model/circuit/` require initialized electri
 derived properties such as capacitor plate size (`Capacitor.ts`) and voltmeter reading
 (`Voltmeter.ts`) are exposed read-only.
 
-The physics model is entirely in `src/common/model/`. It includes component shapes because the
-voltmeter and electric-field probes determine readings by intersecting their model-space shapes with
-batteries, wires, plates, and capacitor gaps. Moving that geometry into the view would duplicate the
-Java measurement design and make readings depend on rendering details.
+The common view layers the circuit, meters, controls and popups. The first two screens share
+`SingleCapacitorScreenView`. Multiple Capacitors builds all seven circuit nodes once and
+switches visibility with `currentCircuitProperty`.
 
-The common view is layered as circuit, meters, controls, and popups. `SingleCapacitorScreenView` is
-shared by Introduction and Dielectric. All seven multiple-capacitor circuit nodes are built once and
-visibility is switched with `currentCircuitProperty`, matching both earlier implementations.
+## Key design decisions
+
+- Step all circuits, even hidden ones. A shared battery change moves charge in all of them.
+  Keeping their previous-charge samples current prevents a spurious current on selection.
+- Keep projected contact shapes in the model. Voltmeter tips intersect conductors, whereas
+  the field probe tests a point against the air and slab regions. A scene graph hit test
+  would make measurements depend on which overlays are visible. The voltmeter rebuilds its
+  circuit subscriptions on selection and tests overlapping tips before looking up potentials.
+- `Capacitor` stores the polarization difference as plate field minus net field.
+  `EFieldDetectorNode` supplies a direction multiplier of −1 for that arrow. Reversing
+  the stored difference alone would draw reinforcing fields.
 
 ## Pseudo-3D projection
 
@@ -64,48 +48,22 @@ the control column. Model units remain metres throughout.
   combination circuits. Each capacitor has an independent capacitance slider. Batteries share one
   synchronized voltage, so switching circuits preserves the user's setting.
 
-## Interaction and accessibility
+## Accessibility
 
-Pointer and keyboard drag listeners drive the same model properties. Arrow/WASD movement works for
-plate, separation, dielectric, meter-body, and probe interactions; Shift provides finer movement.
-Keyboard help documents both sliders and movable objects. Each screen has its own
-`*ScreenSummaryContent` class (`IntroductionScreenSummaryContent`, `DielectricScreenSummaryContent`,
-and `MultipleCapacitorsScreenSummaryContent`) sharing `src/common/view/currentDetails.ts` to derive
-a live capacitance, charge, and energy paragraph from meter properties. `pdomOrder` is applied on
-wrapper nodes rather than directly on `ScreenView`.
+The plate, spacing and offset handles share model values between pointer and keyboard
+drags. Shift gives finer increments. Meter bodies and probes use the shared world-position
+listener. Each screen summary uses `src/common/view/currentDetails.ts` to read capacitance,
+charge and energy in spoken scientific notation from the active meters.
 
-## Disposal and object lifetime
+## Testing
 
-- Screen models (`IntroductionModel`, `DielectricModel`, `MultipleCapacitorsModel`,
-  `SingleCapacitorModel`), their owned meters (`BarMeter`, `Voltmeter`, `EFieldDetector`), and
-  `WorldPositionProperty` implement `dispose()` and are verified for garbage collection in
-  `tests/memory-leak.test.ts`.
-- View nodes that rebuild children at runtime (`PlateChargeNode`, `DielectricExcessChargeNode`,
-  `DielectricTotalChargeNode`, and `EFieldNode`) dispose replaced child trees via
-  `src/common/view/disposeChildren.ts` so global color-Property links do not leak.
-- Top-level screen views, circuit containers, and control panels live for the lifetime of the sim
-  and do not implement `dispose()`.
+Under `tests/common/model/`, `Capacitor.test.ts` checks partial insertion and field
+decomposition, `CLCalibration.test.ts` covers meter scales, and `circuits.test.ts` checks
+network reductions, disconnection and the initial current sample. `screenModels.test.ts`
+checks switching, including the hidden circuits' charge baselines. `scripts/physics-check.ts`
+provides an independent comparison with the Java equations.
 
-## Verification
-
-- Unit tests (`npm test`, Vitest): `tests/common/model/Capacitor.test.ts`,
-  `tests/common/model/CLCalibration.test.ts`, `tests/common/model/circuit/circuits.test.ts`,
-  `tests/common/model/screenModels.test.ts`, `tests/common/view/DielectricNode.test.ts`, and
-  `tests/memory-leak.test.ts`.
-- Physics check: `npm run test:physics` runs `node scripts/physics-check.ts` directly on Node 26.
-- Soak & fuzz: `tests/soak/headless.soak.ts` (`npm run test:soak:headless`),
-  `tests/soak/browser.spec.ts` (`npm run test:soak:browser`), and `tests/fuzz/fuzz.spec.ts`
-  (`npm run test:fuzz`, `?ea`).
-- Architecture & lint plugins: `tests/architecture.node-test.ts` and
-  `tests/biome-plugins.node-test.ts` (`npm run test:architecture`).
-
-Use:
-
-```bash
-npm run check
-npm run lint
-npm run check:architecture
-npm test
-npm run build
-npm run test:fuzz:quick
-```
+`tests/common/view/DielectricNode.test.ts` checks material colours on profile changes.
+When varying charge and field density repeatedly, preserve the calls to
+`src/common/view/disposeChildren.ts` in the symbol and line layers. Replaced glyphs
+can otherwise stay linked to global colour properties.

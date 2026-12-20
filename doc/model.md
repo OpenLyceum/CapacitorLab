@@ -1,10 +1,21 @@
-# Capacitor Lab Model
+# Capacitor Lab — Model
+
+See the [implementation notes](implementation-notes.md) for probe geometry and circuit switching.
+
+## Overview
+
+**Introduction** starts with one air gap. **Dielectric** adds a movable slab and resolves
+the field into contributions. **Multiple Capacitors** starts with one capacitor and offers
+six more networks built from two or three components.
 
 Capacitor Lab models ideal parallel-plate capacitors. Students can investigate how plate geometry,
 battery voltage, dielectric material, and circuit topology affect capacitance, charge, electric field,
 and stored energy. Model values stay in SI units; the view converts them to practical display units.
 
-## Quantities and ranges
+## Quantities and units
+
+The adjustable geometry applies to Introduction and Dielectric. The offset and material
+controls are specific to Dielectric, which opens with the custom slab just withdrawn.
 
 | Quantity | Symbol | Unit | Range/default |
 |---|---:|---:|---:|
@@ -13,7 +24,7 @@ and stored energy. Model values stay in SI units; the view converts them to prac
 | Plate area | A | m² | L² |
 | Plate separation | d | m | 0.005 to 0.010; default 0.010 |
 | Dielectric offset | x | m | 0 to 0.020; default 0.010 |
-| Direct capacitance control | C | F | 1×10⁻¹³ to 3×10⁻¹³ |
+| Direct capacitance control | C | F | 1×10⁻¹³ to 3×10⁻¹³, initially 1×10⁻¹³ (Multiple Capacitors) |
 | Custom relative permittivity | εᵣ | 1 | 1 to 5; default 5 |
 
 The fixed material constants are glass 4.7, paper 3.5, teflon 2.1, and air 1.0. Air is deliberately
@@ -46,7 +57,8 @@ Q_total = C_total V
 U       = ½ C_total V²
 ```
 
-After disconnecting the battery, plate charge is held fixed. Geometry or dielectric changes therefore
+Disconnecting the battery captures the current plate charge. It stays fixed until the
+student adjusts the disconnected plate-charge slider or reconnects the battery. Geometry or dielectric changes therefore
 change the voltage according to `V = Q/C`.
 
 ## Electric fields and dielectric charge
@@ -57,12 +69,12 @@ The uniform effective field between the plates is
 E_effective = V / d
 ```
 
-For either plate region, surface charge density is `σ = Q/A`. The field attributed to the free plate
+For either nonempty plate region, surface charge density is `σ = Q/A`. The field attributed to the free plate
 charge and the opposing polarization field are
 
 ```text
 E_plates     = σ / ε₀ = εᵣ V / d
-E_dielectric = E_plates − E_effective
+E_bound      = E_effective − E_plates = −(εᵣ − 1) V / d
 ```
 
 Signs follow the battery polarity. The excess bound charge displayed on a dielectric face is
@@ -71,8 +83,9 @@ Signs follow the battery polarity. The excess bound charge displayed on a dielec
 Q_excess = ((εᵣ − 1) / εᵣ) C_dielectric V
 ```
 
-The electric-field detector reports these as Plate, Dielectric, and Sum vectors. It reports zero when
-its probe is outside every capacitor gap.
+The detector shows Plate, Dielectric (the opposing bound field), and Sum. Introduction shows
+only Sum. Outside all gaps the field reads zero. The voltmeter instead subtracts the potentials
+at two contacts. A loose tip gives no reading, but touching the tips together gives zero.
 
 ## Multiple-capacitor networks
 
@@ -91,11 +104,12 @@ Qᵢ = Q_total
 Vᵢ = Q_total / Cᵢ
 ```
 
-The two combination circuits reduce their series and parallel branches with these same rules. Each
-capacitor can have a different value; the view realizes that value by changing plate separation at a
-fixed plate size.
+Combination 1 puts the series pair C₁ and C₂ in parallel with C₃. Combination 2 puts C₁
+in series with the parallel pair C₂ and C₃. The charge meter follows the equivalent capacitor,
+so it need not read the charge on any one plate in a branch. Each slider sets a separate
+capacitance by varying the gap at fixed side length 7.5 mm, with d = ε₀L²/C.
 
-## Idealizations
+## Simplifications and assumptions
 
 Plates and wires are perfect conductors. Fields are uniform between finite-looking plates; fringing,
 leakage, dielectric breakdown, resistance, inductance, temperature effects, and frequency dependence
@@ -104,6 +118,6 @@ are omitted. Circuit changes are electrically instantaneous. Animated current ar
 
 ## References
 
-- Upstream PhET Java Capacitor Lab (`doc/model.txt` and `model/Capacitor.java` in the Java source; authoritative).
+- Upstream PhET Java Capacitor Lab (Java model notes and Capacitor class in the OpenLyceum Baseline archive).
 - `veillette/simulations/capacitor-lab`, an earlier Backbone/PixiJS web port.
 - PhET Capacitor Lab: Basics for the overlapping vacuum-capacitor model and modern presentation.
