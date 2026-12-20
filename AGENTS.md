@@ -98,4 +98,4 @@ npm run test:fuzz:quick
 
 ## Compliance carve-outs
 
-None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+- `test:physics`: runs `scripts/physics-check.ts`, which checks the model against values from the Java reference sim.
