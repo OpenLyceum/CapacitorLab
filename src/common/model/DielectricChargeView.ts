@@ -16,3 +16,9 @@ export const DielectricChargeView = {
 } as const;
 
 export type DielectricChargeViewValue = (typeof DielectricChargeView)[keyof typeof DielectricChargeView];
+
+export const DIELECTRIC_CHARGE_VIEW_VALUES: readonly DielectricChargeViewValue[] = Object.values(DielectricChargeView);
+
+export function isDielectricChargeView(value: string | null): value is DielectricChargeViewValue {
+  return value !== null && (DIELECTRIC_CHARGE_VIEW_VALUES as readonly string[]).includes(value);
+}

@@ -48,6 +48,20 @@ the control column. Model units remain metres throughout.
   combination circuits. Each capacitor has an independent capacitance slider. Batteries share one
   synchronized voltage, so switching circuits preserves the user's setting.
 
+## Query parameters
+
+Declared and documented in `src/preferences/capacitorLabQueryParameters.ts`; all are `public`.
+Each one presets a control that already sits in the play area, so none is a Preferences
+entry (`CapacitorLabPreferencesModel` stays empty). `CapacitorLabScreenView` reads them as
+the initial values of its view Properties, so they apply to every screen and Reset All
+returns to them.
+
+| Parameter | Type (default) | Presets |
+|---|---|---|
+| `plateCharges` | boolean (`true`, `PLATE_CHARGES_VISIBLE`) | View panel → Plate charges |
+| `eFieldLines` | boolean (`false`, `EFIELD_VISIBLE`) | View panel → Electric field lines |
+| `dielectricCharges` | `none` \| `total` \| `excess` (`total`) | Dielectric screen's dielectric-charge radio buttons |
+
 ## Accessibility
 
 The plate, spacing and offset handles share model values between pointer and keyboard
@@ -64,6 +78,8 @@ checks switching, including the hidden circuits' charge baselines. `scripts/phys
 provides an independent comparison with the Java equations.
 
 `tests/common/view/DielectricNode.test.ts` checks material colours on profile changes.
+`tests/preferences/capacitorLabQueryParameters.test.ts` checks the query-parameter defaults
+against the constants and the dielectric-charge value guard.
 When varying charge and field density repeatedly, preserve the calls to
 `src/common/view/disposeChildren.ts` in the symbol and line layers. Replaced glyphs
 can otherwise stay linked to global colour properties.

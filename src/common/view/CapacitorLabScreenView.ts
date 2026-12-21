@@ -17,28 +17,35 @@ import { Bounds2 } from "scenerystack/dot";
 import { Node } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
-import {
-  EFIELD_VISIBLE,
-  PLATE_CHARGES_VISIBLE,
-  PLAY_AREA_DESIGN_SIZE,
-  SCREEN_VIEW_MARGIN,
-} from "../../CapacitorLabConstants.js";
+import { PLAY_AREA_DESIGN_SIZE, SCREEN_VIEW_MARGIN } from "../../CapacitorLabConstants.js";
+import capacitorLabQueryParameters from "../../preferences/capacitorLabQueryParameters.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../CapacitorLabButtonOptions.js";
 import type { CapacitorLabModel } from "../model/CapacitorLabModel.js";
-import { DielectricChargeView, type DielectricChargeViewValue } from "../model/DielectricChargeView.js";
+import {
+  DielectricChargeView,
+  type DielectricChargeViewValue,
+  isDielectricChargeView,
+} from "../model/DielectricChargeView.js";
 
 /** Width reserved down the right-hand side for the control panels. */
 export const CONTROL_PANEL_WIDTH: number = CAPACITOR_LAB_SCREEN_VIEW_SETTINGS.CONTROL_PANEL_WIDTH;
 
 export abstract class CapacitorLabScreenView extends ScreenView {
+  // Initial values come from the startup query parameters, so Reset All returns
+  // to whatever a shared link asked for.
+
   /** Whether + and − symbols are drawn on the plates. */
-  public readonly plateChargesVisibleProperty = new BooleanProperty(PLATE_CHARGES_VISIBLE);
+  public readonly plateChargesVisibleProperty = new BooleanProperty(capacitorLabQueryParameters.plateCharges);
 
   /** Whether field lines are drawn in the gap. */
-  public readonly eFieldVisibleProperty = new BooleanProperty(EFIELD_VISIBLE);
+  public readonly eFieldVisibleProperty = new BooleanProperty(capacitorLabQueryParameters.eFieldLines);
 
   /** Which of the dielectric's charges are drawn. */
-  public readonly dielectricChargeViewProperty = new Property<DielectricChargeViewValue>(DielectricChargeView.TOTAL);
+  public readonly dielectricChargeViewProperty = new Property<DielectricChargeViewValue>(
+    isDielectricChargeView(capacitorLabQueryParameters.dielectricCharges)
+      ? capacitorLabQueryParameters.dielectricCharges
+      : DielectricChargeView.TOTAL,
+  );
 
   /**
    * Everything positioned in model coordinates, scaled as one so the circuit and

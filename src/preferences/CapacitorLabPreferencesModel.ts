@@ -6,6 +6,8 @@
  * corresponding query parameter in capacitorLabQueryParameters.
  *
  * Currently empty — add Properties here when the sim gains real preferences.
+ * The query parameters in capacitorLabQueryParameters only preset play-area
+ * controls, which CapacitorLabScreenView reads directly.
  * The constructor keeps an optional tandem so main.ts can pass one without
  * changing call sites when preferences are added later.
  */

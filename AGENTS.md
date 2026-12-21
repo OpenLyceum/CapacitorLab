@@ -23,6 +23,7 @@ model. The project is AGPL-3.0-or-later and is not an official PhET product.
 - `src/introduction/` and `src/dielectric/` — two configurations of the shared single-capacitor model/view.
 - `src/multiple-capacitors/` — seven selectable networks with independent capacitor controls.
 - `src/i18n/` — English, Spanish, and French strings with compile-time shape parity.
+- `src/preferences/capacitorLabQueryParameters.ts` — startup presets for the view toggles (`plateCharges`, `eFieldLines`, `dielectricCharges`), read by `CapacitorLabScreenView`.
 - `doc/model.md` — equations and modeling assumptions.
 - `doc/implementation-notes.md` — projection, shapes-in-model rationale, and screen differences.
 - `tests/common/model/` — physics and circuit regression suite.
@@ -61,6 +62,7 @@ A11y strings live under the `a11y` key of each locale JSON, read through `String
 | `tests/common/model/Capacitor.test.ts` | unit tests |
 | `tests/common/model/circuit/circuits.test.ts` | unit tests |
 | `tests/common/model/screenModels.test.ts` | unit tests |
+| `tests/preferences/capacitorLabQueryParameters.test.ts` | query-parameter defaults and the `dielectricCharges` value guard |
 | `tests/memory-leak.test.ts` | `describeDisposalLeaks` over the sim's disposables (shared harness `tests/helpers/memoryLeak.ts`) |
 | `tests/fuzz/fuzz.spec.ts` | template fuzz smoke (pointer + keyboard, `?ea`) — `npm run test:fuzz` |
 
