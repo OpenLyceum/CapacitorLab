@@ -83,7 +83,7 @@ Signs follow the battery polarity. The excess bound charge displayed on a dielec
 Q_excess = ((εᵣ − 1) / εᵣ) C_dielectric V
 ```
 
-The detector shows Plate, Dielectric (the opposing bound field), and Sum. Introduction shows
+The detector shows Plate, Dielectric (the opposing bound field, with its sign), and Sum. Introduction shows
 only Sum. Outside all gaps the field reads zero. The voltmeter instead subtracts the potentials
 at two contacts. A loose tip gives no reading, but touching the tips together gives zero.
 

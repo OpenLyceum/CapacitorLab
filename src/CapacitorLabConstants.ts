@@ -417,23 +417,24 @@ export const BAR_METER_NODE_SETTINGS = {
 
 /** Settings for common/view/meters/EFieldDetectorNode.ts. */
 export const E_FIELD_DETECTOR_NODE_SETTINGS = {
-  CONSTRUCTOR_BOTTOM_OFFSET: 4, // px
-  TITLE_MAX_WIDTH_OFFSET: 16, // px
-  CONSTRUCTOR_CENTER_X_FACTOR: 4, // dimensionless
-  CONSTRUCTOR_CENTER_Y_FACTOR: 0.55, // dimensionless
-
-  /** Body size x (px). */
-  BODY_SIZE_X: 240,
-  /** Body size y (px). */
-  BODY_SIZE_Y: 230,
+  /** Body width (px). Its height follows from its contents. */
+  BODY_WIDTH: 240,
+  /** Space kept clear at the left, right and bottom edges of the body (px). */
+  BODY_MARGIN: 8,
   /** Title font size (px). */
   TITLE_FONT_SIZE: 14,
   /** Label font size (px). */
   LABEL_FONT_SIZE: 13,
   /** Probe radius (px). */
   PROBE_RADIUS: 16,
-  /** View pixels an arrow gets for a field of EFIELD_REFERENCE_MAGNITUDE. */
-  REFERENCE_ARROW_LENGTH: 70,
+  /** Distance from the top of the body to the tails of the arrows (px). */
+  ARROW_ORIGIN_Y: 90,
+  /** Length of an arrow at the full-scale field (px), and so the room kept above and below its tail. */
+  MAX_ARROW_LENGTH: 45,
+  /** Gap between the arrows' area and the label above or the value below (px). */
+  ARROW_LABEL_SPACING: 3,
+  /** Widest a vector's label or value may be before it is scaled down (px). */
+  VECTOR_TEXT_MAX_WIDTH: 72,
   /** Body wire normal y (px). */
   BODY_WIRE_NORMAL_Y: 80,
   /** Probe wire normal y (px). */
@@ -444,14 +445,18 @@ export const E_FIELD_DETECTOR_NODE_SETTINGS = {
   ARROW_HEAD_HEIGHT: 12,
   /** Arrow tail width (px). */
   ARROW_TAIL_WIDTH: 5,
+  /** Largest part of a short arrow that its head may take up (dimensionless). */
+  ARROW_HEAD_MAX_FRACTION: 0.7,
   /** Top inset for the detector title (px). */
   TITLE_TOP: 6,
   /** Create checkbox box width (px). */
   CREATE_CHECKBOX_BOX_WIDTH: 14,
-  /** Controls spacing (px). */
-  CONTROLS_SPACING: 3,
-  /** Left inset for the vector-visibility controls (px). */
-  CONTROLS_LEFT: 10,
+  /** Distance from the top of the body to the scale readout, just below the values (px). */
+  CONTROLS_TOP: 158,
+  /** Vertical spacing between the scale readout and the rows of controls (px). */
+  CONTROLS_SPACING: 4,
+  /** Spacing between the vector checkboxes in their row (px). */
+  CHECKBOX_ROW_SPACING: 10,
   /** Constructor line width (px). */
   CONSTRUCTOR_LINE_WIDTH: 3,
 } as const;

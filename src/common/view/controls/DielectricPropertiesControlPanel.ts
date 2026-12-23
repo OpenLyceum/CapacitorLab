@@ -14,10 +14,10 @@ import { DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS } from "../../../Capacitor
  * `DielectricChargesControl.java`.
  */
 
-import { DerivedProperty, type Property } from "scenerystack/axon";
+import { DerivedProperty, DynamicProperty, type Property } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
-import { Node, Text, VBox } from "scenerystack/scenery";
+import { type Node, Text, VBox } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
 import { AquaRadioButtonGroup, ComboBox } from "scenerystack/sun";
 import { Utterance } from "scenerystack/utterance-queue";
@@ -58,29 +58,30 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
       },
     );
 
-    // The custom material owns the only mutable constant, so the slider always
-    // drives it — and is disabled while a real material is selected.
-    const customMaterial = materials.find((material) => material.isCustom);
+    // Shows whichever material is selected. Only the custom one may be changed, so
+    // the control is disabled for the rest; the custom value is kept by its own
+    // material and comes back when that is selected again.
+    const constantProperty = new DynamicProperty<number, number, DielectricMaterial>(
+      capacitor.dielectricMaterialProperty,
+      { derive: (material: DielectricMaterial) => material.dielectricConstantProperty, bidirectional: true },
+    );
     const constantEnabledProperty = new DerivedProperty(
       [capacitor.dielectricMaterialProperty],
       (material: DielectricMaterial) => material.isCustom,
     );
-    const constantControl =
-      customMaterial === undefined
-        ? new Node()
-        : new NumberControl(
-            panelStrings.constantStringProperty,
-            customMaterial.dielectricConstantProperty,
-            DIELECTRIC_CONSTANT_RANGE,
-            {
-              accessibleName: panelStrings.constantStringProperty,
-              titleNodeOptions: { font: CONTROL_LABEL_FONT, fill: CapacitorLabColors.textColorProperty },
-              numberDisplayOptions: { textOptions: { font: CONTROL_LABEL_FONT }, decimalPlaces: 1 },
-              sliderOptions: { thumbFill: CapacitorLabColors.dragHandleColorProperty },
-              delta: DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS.CONSTANT_CONTROL_DELTA,
-              enabledProperty: constantEnabledProperty,
-            },
-          );
+    const constantControl = new NumberControl(
+      panelStrings.constantStringProperty,
+      constantProperty,
+      DIELECTRIC_CONSTANT_RANGE,
+      {
+        accessibleName: panelStrings.constantStringProperty,
+        titleNodeOptions: { font: CONTROL_LABEL_FONT, fill: CapacitorLabColors.textColorProperty },
+        numberDisplayOptions: { textOptions: { font: CONTROL_LABEL_FONT }, decimalPlaces: 1 },
+        sliderOptions: { thumbFill: CapacitorLabColors.dragHandleColorProperty },
+        delta: DIELECTRIC_PROPERTIES_CONTROL_PANEL_SETTINGS.CONSTANT_CONTROL_DELTA,
+        enabledProperty: constantEnabledProperty,
+      },
+    );
 
     const chargeViewButtons = new AquaRadioButtonGroup<DielectricChargeViewValue>(
       dielectricChargeViewProperty,
@@ -133,6 +134,7 @@ export class DielectricPropertiesControlPanel extends CapacitorLabPanel {
       // and the combo box's list lives in listParent.
       content.disposeSubtree();
       constantEnabledProperty.dispose();
+      constantProperty.dispose();
     };
   }
 

@@ -86,9 +86,13 @@ export class VoltmeterNode extends Node {
     });
     body.addChild(title);
     body.addChild(readout);
-    title.centerX = BODY_SIZE.x / 2;
+    // Re-centred whenever the text changes width: a new reading, or a new language.
+    for (const text of [title, readout]) {
+      text.localBoundsProperty.link(() => {
+        text.centerX = BODY_SIZE.x / 2;
+      });
+    }
     title.top = VOLTMETER_NODE_SETTINGS.TITLE_TOP;
-    readout.centerX = BODY_SIZE.x / 2;
     readout.top = title.bottom + VOLTMETER_NODE_SETTINGS.CONSTRUCTOR_TOP_OFFSET;
 
     // ── Probes ──────────────────────────────────────────────────────────────
@@ -123,7 +127,9 @@ export class VoltmeterNode extends Node {
       ),
     );
 
-    makeWorldDraggable(body, voltmeter.bodyPositionProperty, modelViewTransform, a11y.voltmeterBodyStringProperty);
+    makeWorldDraggable(body, voltmeter.bodyPositionProperty, modelViewTransform, a11y.voltmeterBodyStringProperty, {
+      confineWholeNode: true,
+    });
     makeWorldDraggable(
       positiveProbe,
       voltmeter.positiveProbePositionProperty,

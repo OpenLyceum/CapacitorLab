@@ -64,6 +64,7 @@
     "title": "Electric Field",
     "showValues": "Show Values",
     "showVectors": "Show Vectors:",
+    "arrowScale": "Full-length arrow: {{value}} {{units}}",
     "plate": "Plate",
     "sum": "Sum",
     "dielectric": "Dielectric"

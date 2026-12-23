@@ -94,8 +94,8 @@ export const MAX_DIELECTRIC_EFIELD: number = createCircuitWithMaxCharge(DIELECTR
 
 /**
  * A typical field, V/m — everything at its default with the battery at full
- * voltage. The E-field detector's initial zoom is set so that this reads as a
- * comfortable arrow length rather than a sliver.
+ * voltage. The E-field detector's arrow scale never goes finer than this needs, so
+ * that it reads as a comfortable arrow length rather than a sliver.
  */
 export const EFIELD_REFERENCE_MAGNITUDE: number = (() => {
   const capacitor = new Capacitor(

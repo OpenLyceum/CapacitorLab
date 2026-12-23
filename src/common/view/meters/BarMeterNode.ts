@@ -7,8 +7,9 @@ import { BAR_METER_NODE_SETTINGS } from "../../../CapacitorLabConstants.js";
  *
  * The quantities this reads are around 1e-13, and they range over orders of
  * magnitude as the user changes the circuit. So the scale is a power of ten that
- * the user can step, and the meter picks a sensible one the first time it is
- * shown — otherwise the bar would spend most of its life pinned at one end.
+ * the user can step. Until they do, the meter picks its own: a sensible one for
+ * the first non-zero reading it shows, then a larger one whenever a reading
+ * overruns it — otherwise the bar would spend most of its life pinned at one end.
  *
  * A bar that overruns the current scale shows an arrow above the track rather
  * than silently clipping.
@@ -16,7 +17,7 @@ import { BAR_METER_NODE_SETTINGS } from "../../../CapacitorLabConstants.js";
  * Ported from `view/meters/BarMeterNode.java`.
  */
 
-import { DerivedProperty, NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, Multilink, NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { StringUtils } from "scenerystack/phetcommon";
@@ -53,13 +54,17 @@ export type BarMeterNodeOptions = {
 
 export class BarMeterNode extends Node {
   private readonly exponentProperty: NumberProperty;
-  private hasBeenVisible: boolean;
+
+  /** Whether a scale has been chosen for a non-zero reading since the last reset. */
+  private hasAutoScaled = false;
+
+  /** Whether the user has taken over the scale with the zoom buttons. */
+  private hasUserZoomed = false;
 
   public constructor(meter: BarMeter, modelViewTransform: CLModelViewTransform3D, options: BarMeterNodeOptions) {
     super();
 
     this.exponentProperty = new NumberProperty(options.initialExponent);
-    this.hasBeenVisible = meter.visibleProperty.value;
 
     const maxValueProperty = new DerivedProperty([this.exponentProperty], (exponent: number) => 10 ** exponent);
 
@@ -131,6 +136,11 @@ export class BarMeterNode extends Node {
       applyZoomIn: (exponent: number) => exponent - 1,
       applyZoomOut: (exponent: number) => exponent + 1,
     });
+    for (const button of [zoomButtons.zoomInButton, zoomButtons.zoomOutButton]) {
+      button.addListener(() => {
+        this.hasUserZoomed = true;
+      });
+    }
 
     const closeButton = new CloseButton({
       iconLength: 10,
@@ -158,9 +168,13 @@ export class BarMeterNode extends Node {
     minLabel.centerY = track.bottom;
     overloadArrow.centerX = track.centerX;
     overloadArrow.bottom = track.top - 1;
-    title.centerX = track.centerX;
+    // Re-centred whenever the text changes width: a new reading, or a new language.
+    for (const text of [title, value]) {
+      text.localBoundsProperty.link(() => {
+        text.centerX = track.centerX;
+      });
+    }
     title.top = track.bottom + BAR_METER_NODE_SETTINGS.CONSTRUCTOR_TOP_OFFSET;
-    value.centerX = track.centerX;
     value.top = title.bottom + 2;
     zoomButtons.left = track.right + BAR_METER_NODE_SETTINGS.CONSTRUCTOR_LEFT_OFFSET;
     zoomButtons.top = track.top;
@@ -178,25 +192,24 @@ export class BarMeterNode extends Node {
     meter.valueProperty.link(updateBar);
     maxValueProperty.link(updateBar);
 
-    makeWorldDraggable(this, meter.positionProperty, modelViewTransform, options.titleProperty);
+    makeWorldDraggable(this, meter.positionProperty, modelViewTransform, options.titleProperty, {
+      confineWholeNode: true,
+    });
 
     meter.visibleProperty.link((visible: boolean) => {
       this.visible = visible;
-      // Pick a scale the first time the meter is brought out, so its very first
-      // reading is legible rather than off the end of the track.
-      if (visible && !this.hasBeenVisible) {
-        this.hasBeenVisible = true;
-        this.autoScale(meter.valueProperty.value);
+    });
+    Multilink.multilink([meter.visibleProperty, meter.valueProperty], (visible: boolean, reading: number) => {
+      const overrun = Math.abs(reading) > maxValueProperty.value;
+      if (visible && reading !== 0 && !this.hasUserZoomed && (overrun || !this.hasAutoScaled)) {
+        this.hasAutoScaled = true;
+        this.autoScale(reading);
       }
     });
-    this.visible = meter.visibleProperty.value;
   }
 
   /** Chooses the smallest power of ten that keeps the bar above a tenth of full scale. */
   private autoScale(value: number): void {
-    if (value === 0) {
-      return;
-    }
     let exponent = 0;
     while (Math.abs(value) / 10 ** exponent < 0.1) {
       exponent--;
@@ -206,7 +219,8 @@ export class BarMeterNode extends Node {
 
   public reset(): void {
     this.exponentProperty.reset();
-    this.hasBeenVisible = false;
+    this.hasAutoScaled = false;
+    this.hasUserZoomed = false;
   }
 }
 

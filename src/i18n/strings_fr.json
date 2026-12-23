@@ -64,6 +64,7 @@
     "title": "Champ électrique",
     "showValues": "Afficher les valeurs",
     "showVectors": "Afficher les vecteurs",
+    "arrowScale": "Flèche pleine longueur : {{value}} {{units}}",
     "plate": "Plaque",
     "sum": "Somme",
     "dielectric": "Diélectrique"

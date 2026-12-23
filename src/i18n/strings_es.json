@@ -64,6 +64,7 @@
     "title": "Campo eléctrico",
     "showValues": "Mostrar valores",
     "showVectors": "Mostrar vectores\\:",
+    "arrowScale": "Flecha completa: {{value}} {{units}}",
     "plate": "Placa",
     "sum": "Suma",
     "dielectric": "Dieléctrico"
