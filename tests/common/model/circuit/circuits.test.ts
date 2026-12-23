@@ -140,6 +140,29 @@ describe("circuits", () => {
     });
   });
 
+  // Dividing the separations by 1, 2 and 3 makes the capacitances C, 2C and 3C.
+  describe("with unequal capacitors", () => {
+    const q = (1.5 * 6) / 11;
+    it.each([
+      { name: "parallel", Circuit: ParallelCircuit, total: 6, voltages: [1.5, 1.5, 1.5] },
+      { name: "series", Circuit: SeriesCircuit, total: 6 / 11, voltages: [q, q / 2, q / 3] },
+      { name: "combination 1", Circuit: Combination1Circuit, total: 11 / 3, voltages: [1, 0.5, 1.5] },
+      { name: "combination 2", Circuit: Combination2Circuit, total: 5 / 6, voltages: [1.25, 0.25, 0.25] },
+    ])("reduces the $name network and divides its voltage", ({ Circuit, total, voltages }) => {
+      const circuit = new Circuit(createConfig(), NAME, 3);
+      const single = circuit.capacitors[0]?.totalCapacitanceProperty.value ?? 0;
+      circuit.battery.voltageProperty.value = 1.5;
+      circuit.capacitors.forEach((capacitor, index) => {
+        capacitor.plateSeparationProperty.value /= index + 1;
+      });
+
+      expect(circuit.totalCapacitanceProperty.value / single).toBeCloseTo(total, 9);
+      circuit.capacitors.forEach((capacitor, index) => {
+        expect(capacitor.plateVoltageProperty.value).toBeCloseTo(voltages[index] ?? Number.NaN, 9);
+      });
+    });
+  });
+
   describe("SingleCircuit", () => {
     it("stores U = ½CV²", () => {
       const circuit = new SingleCircuit(createConfig(), NAME);
