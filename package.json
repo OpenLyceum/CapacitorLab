@@ -40,7 +40,7 @@
     "test:fuzz": "node scripts/test-fuzz.ts",
     "test:fuzz:long": "node scripts/test-fuzz.ts 300",
     "test:fuzz:quick": "node scripts/test-fuzz.ts 10",
-    "test:physics": "node scripts/physics-check.ts",
+    "test:physics": "vitest run tests/common/model/physicsReference.test.ts",
     "test:soak": "npm run test:soak:headless && npm run test:soak:browser",
     "test:soak:browser": "npx playwright test tests/soak/browser.spec.ts",
     "test:soak:headless": "vitest run --config vitest.soak.config.ts",
