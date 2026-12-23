@@ -14,18 +14,13 @@ import { DIELECTRIC_OFFSET_DRAG_HANDLE_NODE_SETTINGS } from "../../../CapacitorL
 
 import { DerivedProperty, Multilink } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
-import { DragListener, KeyboardDragListener, Node } from "scenerystack/scenery";
+import { DragListener, Node } from "scenerystack/scenery";
 import { DIELECTRIC_OFFSET_RANGE } from "../../../CapacitorLabConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import type { Capacitor } from "../../model/Capacitor.js";
 import type { CLModelViewTransform3D } from "../../model/CLModelViewTransform3D.js";
 import { metersToMillimeters } from "../../model/UnitsUtils.js";
-import {
-  createDragHandleArrow,
-  createDragHandleLine,
-  DragHandleValueNode,
-  setDragHandleAccessibleValue,
-} from "./DragHandleNode.js";
+import { createDragHandleLine, DragHandleArrowNode, DragHandleValueNode } from "./DragHandleNode.js";
 
 const LINE_LENGTH: number = DIELECTRIC_OFFSET_DRAG_HANDLE_NODE_SETTINGS.LINE_LENGTH;
 
@@ -40,7 +35,13 @@ export class DielectricOffsetDragHandleNode extends Node {
     const strings = StringManager.getInstance();
 
     const line = createDragHandleLine(LINE_LENGTH);
-    const arrow = createDragHandleArrow();
+    const arrow = new DragHandleArrowNode({
+      valueProperty: capacitor.dielectricOffsetProperty,
+      range: DIELECTRIC_OFFSET_RANGE,
+      toDisplayValue: metersToMillimeters,
+      unitsProperty: strings.getUnitStrings().millimetersStringProperty,
+      accessibleName: strings.getDielectricPanelStrings().offsetStringProperty,
+    });
     arrow.left = line.right + 2;
     arrow.centerY = line.centerY;
 
@@ -75,28 +76,6 @@ export class DielectricOffsetDragHandleNode extends Node {
         drag: (event) => {
           const deltaView = this.globalToParentPoint(event.pointer.point).x - startPoint.x;
           setOffset(startOffset + modelViewTransform.viewToModelDeltaXY(deltaView, 0).x);
-        },
-      }),
-    );
-
-    arrow.tagName = "div";
-    arrow.focusable = true;
-    arrow.accessibleName = strings.getDielectricPanelStrings().offsetStringProperty;
-    setDragHandleAccessibleValue(
-      arrow,
-      capacitor.dielectricOffsetProperty,
-      metersToMillimeters,
-      DIELECTRIC_OFFSET_RANGE.min,
-      DIELECTRIC_OFFSET_RANGE.max,
-      strings.getUnitStrings().millimetersStringProperty,
-    );
-    arrow.addInputListener(
-      new KeyboardDragListener({
-        // In model units, since this listener's deltas feed the model directly.
-        dragDelta: (DIELECTRIC_OFFSET_RANGE.max - DIELECTRIC_OFFSET_RANGE.min) / 20,
-        shiftDragDelta: (DIELECTRIC_OFFSET_RANGE.max - DIELECTRIC_OFFSET_RANGE.min) / 100,
-        drag: (_event, listener) => {
-          setOffset(capacitor.dielectricOffsetProperty.value + listener.modelDelta.x);
         },
       }),
     );

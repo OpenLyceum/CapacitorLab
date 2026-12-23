@@ -115,7 +115,9 @@ export class MultipleCapacitorsModel extends CapacitorLabModel {
       plateWidth: PLATE_WIDTH,
       plateSeparation: plateSeparation,
       dielectricMaterial: dielectricMaterial,
-      dielectricOffset: 0,
+      // Fully withdrawn, so the plates face air: that is what fills these gaps, and
+      // it is what the charge symbols are drawn for.
+      dielectricOffset: PLATE_WIDTH,
       wireThickness: WIRE_THICKNESS,
       wireExtent: WIRE_EXTENT,
     };

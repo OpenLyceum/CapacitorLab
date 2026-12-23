@@ -78,8 +78,11 @@ export class DielectricTotalChargeNode extends Node {
   }
 
   private getNegativeChargeOffset(eField: number): number {
-    const fraction = (Math.abs(eField) / this.maxDielectricEField) ** SPACING_EXPONENT;
-    return fraction * MAX_NEGATIVE_CHARGE_OFFSET;
+    // The calibration maximum has the slab fully inserted. With the battery out and
+    // the slab nearly withdrawn the field goes higher still, so cap the fraction to
+    // keep a pair from reaching into its neighbour's.
+    const fraction = Math.min(Math.abs(eField) / this.maxDielectricEField, 1);
+    return fraction ** SPACING_EXPONENT * MAX_NEGATIVE_CHARGE_OFFSET;
   }
 
   private update(): void {

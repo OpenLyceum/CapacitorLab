@@ -15,7 +15,7 @@
  * Ported from `view/PlateChargeNode.java`.
  */
 
-import { Multilink } from "scenerystack/axon";
+import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Node } from "scenerystack/scenery";
 import { NUMBER_OF_PLATE_CHARGES } from "../../CapacitorLabConstants.js";
 import type { Capacitor } from "../model/Capacitor.js";
@@ -28,7 +28,7 @@ import { getGridSize } from "./gridSize.js";
 /** Which region of the plate a node draws, and how much charge that region holds. */
 export type PlateChargeRegion = {
   /** Charge in this region, Coulombs. Signed. */
-  getPlateCharge: (capacitor: Capacitor) => number;
+  getPlateChargeProperty: (capacitor: Capacitor) => TReadOnlyProperty<number>;
 
   /** Left edge of the region, in model x relative to the plate's centre. */
   getContactXOrigin: (capacitor: Capacitor) => number;
@@ -39,7 +39,7 @@ export type PlateChargeRegion = {
 
 /** The part of the plate facing the dielectric slab. */
 export const DIELECTRIC_REGION: PlateChargeRegion = {
-  getPlateCharge: (capacitor) => capacitor.dielectricPlateChargeProperty.value,
+  getPlateChargeProperty: (capacitor) => capacitor.dielectricPlateChargeProperty,
   getContactXOrigin: (capacitor) => -(capacitor.getPlateWidth() / 2) + capacitor.dielectricOffsetProperty.value,
   getContactWidth: (capacitor) => Math.max(0, capacitor.getPlateWidth() - capacitor.dielectricOffsetProperty.value),
 };
@@ -49,7 +49,7 @@ export const DIELECTRIC_REGION: PlateChargeRegion = {
  * the plate width — once the slab is fully out, the whole plate faces air.
  */
 export const AIR_REGION: PlateChargeRegion = {
-  getPlateCharge: (capacitor) => capacitor.airPlateChargeProperty.value,
+  getPlateChargeProperty: (capacitor) => capacitor.airPlateChargeProperty,
   getContactXOrigin: (capacitor) => -capacitor.getPlateWidth() / 2,
   getContactWidth: (capacitor) => Math.min(capacitor.dielectricOffsetProperty.value, capacitor.getPlateWidth()),
 };
@@ -80,6 +80,7 @@ export class PlateChargeNode extends Node {
   private readonly capacitor: Capacitor;
   private readonly modelViewTransform: CLModelViewTransform3D;
   private readonly polarity: PolarityValue;
+  private readonly plateChargeProperty: TReadOnlyProperty<number>;
   private readonly maxPlateCharge: number;
   private readonly region: PlateChargeRegion;
   private readonly chargeOpacity: number;
@@ -98,14 +99,17 @@ export class PlateChargeNode extends Node {
     this.capacitor = capacitor;
     this.modelViewTransform = modelViewTransform;
     this.polarity = polarity;
+    this.plateChargeProperty = region.getPlateChargeProperty(capacitor);
     this.maxPlateCharge = maxPlateCharge;
     this.region = region;
     this.chargeOpacity = options?.chargeOpacity ?? 1;
 
     this.addChild(this.chargeParent);
 
+    // The charge itself, not the voltage behind it: with the battery connected,
+    // moving the plates or changing the material changes Q while V stays put.
     Multilink.multilink(
-      [capacitor.plateSizeProperty, capacitor.dielectricOffsetProperty, capacitor.plateVoltageProperty],
+      [capacitor.plateSizeProperty, capacitor.dielectricOffsetProperty, this.plateChargeProperty],
       () => this.update(),
     );
     this.update();
@@ -117,14 +121,14 @@ export class PlateChargeNode extends Node {
    * battery swaps both, and the symbols follow.
    */
   private isPositivelyCharged(): boolean {
-    const charge = this.region.getPlateCharge(this.capacitor);
+    const charge = this.plateChargeProperty.value;
     return (charge >= 0 && this.polarity === Polarity.POSITIVE) || (charge < 0 && this.polarity === Polarity.NEGATIVE);
   }
 
   private update(): void {
     disposeChildren(this.chargeParent);
 
-    const numberOfCharges = getNumberOfCharges(this.region.getPlateCharge(this.capacitor), this.maxPlateCharge);
+    const numberOfCharges = getNumberOfCharges(this.plateChargeProperty.value, this.maxPlateCharge);
     if (numberOfCharges === 0) {
       return;
     }

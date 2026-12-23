@@ -23,6 +23,7 @@ export class CircuitChoiceControl extends CapacitorLabPanel {
 
   public constructor(circuits: readonly Circuit[], currentCircuitProperty: Property<Circuit>) {
     const responses = StringManager.getInstance().getCommonA11yStrings().responses;
+    const titleProperty = StringManager.getInstance().getCircuitStrings().titleStringProperty;
     const buttons = new AquaRadioButtonGroup<Circuit>(
       currentCircuitProperty,
       circuits.map((circuit) => ({
@@ -36,13 +37,14 @@ export class CircuitChoiceControl extends CapacitorLabPanel {
       {
         spacing: CIRCUIT_CHOICE_CONTROL_SETTINGS.BUTTONS_SPACING,
         radioButtonOptions: { radius: CIRCUIT_CHOICE_CONTROL_SETTINGS.BUTTONS_RADIUS },
+        accessibleName: titleProperty,
       },
     );
 
     const content = new VBox({
       align: "left",
       spacing: CIRCUIT_CHOICE_CONTROL_SETTINGS.CONSTRUCTOR_SPACING,
-      children: [createControlTitle(StringManager.getInstance().getCircuitStrings().titleStringProperty), buttons],
+      children: [createControlTitle(titleProperty), buttons],
     });
     super(content);
 

@@ -14,18 +14,14 @@ import { PLATE_SEPARATION_DRAG_HANDLE_NODE_SETTINGS } from "../../../CapacitorLa
 
 import { DerivedProperty, Multilink } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
-import { DragListener, KeyboardDragListener, Node } from "scenerystack/scenery";
+import { Orientation } from "scenerystack/phet-core";
+import { DragListener, Node } from "scenerystack/scenery";
 import { PLATE_SEPARATION_RANGE } from "../../../CapacitorLabConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import type { Capacitor } from "../../model/Capacitor.js";
 import type { CLModelViewTransform3D } from "../../model/CLModelViewTransform3D.js";
 import { metersToMillimeters } from "../../model/UnitsUtils.js";
-import {
-  createDragHandleArrow,
-  createDragHandleLine,
-  DragHandleValueNode,
-  setDragHandleAccessibleValue,
-} from "./DragHandleNode.js";
+import { createDragHandleLine, DragHandleArrowNode, DragHandleValueNode } from "./DragHandleNode.js";
 
 const LINE_LENGTH: number = PLATE_SEPARATION_DRAG_HANDLE_NODE_SETTINGS.LINE_LENGTH;
 
@@ -43,7 +39,14 @@ export class PlateSeparationDragHandleNode extends Node {
     const line = createDragHandleLine(LINE_LENGTH);
     line.rotation = -Math.PI / 2;
 
-    const arrow = createDragHandleArrow();
+    const arrow = new DragHandleArrowNode({
+      valueProperty: capacitor.plateSeparationProperty,
+      range: PLATE_SEPARATION_RANGE,
+      toDisplayValue: metersToMillimeters,
+      unitsProperty: strings.getUnitStrings().millimetersStringProperty,
+      ariaOrientation: Orientation.VERTICAL,
+      accessibleName: strings.getCapacitorStrings().separationStringProperty,
+    });
     arrow.rotation = -Math.PI / 2;
     arrow.bottom = line.top - 2;
 
@@ -79,28 +82,6 @@ export class PlateSeparationDragHandleNode extends Node {
           const deltaView = this.globalToParentPoint(event.pointer.point).y - startPoint.y;
           // Dragging up is negative in view coordinates, and both plates move.
           setSeparation(startSeparation - 2 * modelViewTransform.viewToModelDeltaXY(0, deltaView).y);
-        },
-      }),
-    );
-
-    arrow.tagName = "div";
-    arrow.focusable = true;
-    arrow.accessibleName = strings.getCapacitorStrings().separationStringProperty;
-    setDragHandleAccessibleValue(
-      arrow,
-      capacitor.plateSeparationProperty,
-      metersToMillimeters,
-      PLATE_SEPARATION_RANGE.min,
-      PLATE_SEPARATION_RANGE.max,
-      strings.getUnitStrings().millimetersStringProperty,
-    );
-    arrow.addInputListener(
-      new KeyboardDragListener({
-        // In model units, since this listener's deltas feed the model directly.
-        dragDelta: (PLATE_SEPARATION_RANGE.max - PLATE_SEPARATION_RANGE.min) / 20,
-        shiftDragDelta: (PLATE_SEPARATION_RANGE.max - PLATE_SEPARATION_RANGE.min) / 100,
-        drag: (_event, listener) => {
-          setSeparation(capacitor.plateSeparationProperty.value - 2 * listener.modelDelta.y);
         },
       }),
     );

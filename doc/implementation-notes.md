@@ -24,8 +24,14 @@ switches visibility with `currentCircuitProperty`.
   would make measurements depend on which overlays are visible. The voltmeter rebuilds its
   circuit subscriptions on selection and tests overlapping tips before looking up potentials.
 - `Capacitor` stores the polarization difference as plate field minus net field.
-  `EFieldDetectorNode` supplies a direction multiplier of −1 for that arrow. Reversing
-  the stored difference alone would draw reinforcing fields.
+  `EFieldDetectorNode` negates it once, for the arrow, the number and the spoken reading
+  alike, so that Plate + Dielectric = Sum on its face.
+- The detector's three arrows share one automatic scale (`eFieldArrowScale.ts`), printed
+  under them. It steps through round values so that no arrow is ever cut short.
+- `WorldPositionProperty` clamps every write. Meter bodies also give it their size, so a
+  body stays wholly in the design box; a probe is confined by its tip alone.
+- A bar meter picks its own scale, zooming out when a reading overruns it, until the user
+  presses a zoom button. Reset All hands the scale back to the meter.
 
 ## Pseudo-3D projection
 
@@ -64,8 +70,9 @@ returns to them.
 
 ## Accessibility
 
-The plate, spacing and offset handles share model values between pointer and keyboard
-drags. Shift gives finer increments. Meter bodies and probes use the shared world-position
+The plate, spacing and offset handles share model values between pointer and keyboard.
+To the keyboard they are sliders (`DragHandleArrowNode`): Right and Up increase the value
+whichever way the handle moves, Shift gives finer steps, and Home, End and the Page keys work. Meter bodies and probes use the shared world-position
 listener. Each screen summary uses `src/common/view/currentDetails.ts` to read capacitance,
 charge and energy in spoken scientific notation from the active meters.
 
@@ -74,10 +81,14 @@ charge and energy in spoken scientific notation from the active meters.
 Under `tests/common/model/`, `Capacitor.test.ts` checks partial insertion and field
 decomposition, `CLCalibration.test.ts` covers meter scales, and `circuits.test.ts` checks
 network reductions, disconnection and the initial current sample. `screenModels.test.ts`
-checks switching, including the hidden circuits' charge baselines. `scripts/physics-check.ts`
+checks switching, including the hidden circuits' charge baselines. `physicsReference.test.ts`
 provides an independent comparison with the Java equations.
 
-`tests/common/view/DielectricNode.test.ts` checks material colours on profile changes.
+`eFieldDetector.test.ts` checks both probes' readings at several slab offsets.
+
+Under `tests/common/view/`, `screenLayout.test.ts` builds each screen and checks that its
+controls are on screen, and `capacitorView.test.ts` and `meters.test.ts` cover the charge
+symbols, handles and meter faces. `tests/common/view/DielectricNode.test.ts` checks material colours on profile changes.
 `tests/preferences/capacitorLabQueryParameters.test.ts` checks the query-parameter defaults
 against the constants and the dielectric-charge value guard.
 When varying charge and field density repeatedly, preserve the calls to

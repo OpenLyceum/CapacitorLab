@@ -105,9 +105,15 @@ export class SingleCapacitorCircuitNode extends Node {
     batteryConnectionButton.bottom =
       topCurrentIndicator.bounds.minY - SINGLE_CAPACITOR_CIRCUIT_NODE_SETTINGS.CONSTRUCTOR_BOTTOM_OFFSET;
 
-    plateChargeControlNode.translation = modelViewTransform.modelToViewPosition(
-      new Vector3(capacitor.position.x - 0.004, 0.001, 0),
+    // Hangs from the top of the play area, above the separation handle, with its
+    // right edge just short of the first bar meter: the tick labels are on its left,
+    // where a longer translation has room to grow. Placed by its edges, since the
+    // slider's own origin is not at its top.
+    const plateChargeControlCorner = modelViewTransform.modelToViewPosition(
+      new Vector3(capacitor.position.x + 0.0045, 0.001, 0),
     );
+    plateChargeControlNode.right = plateChargeControlCorner.x;
+    plateChargeControlNode.top = plateChargeControlCorner.y;
 
     circuit.batteryConnectedProperty.link((connected: boolean) => {
       topWireNode.visible = connected;

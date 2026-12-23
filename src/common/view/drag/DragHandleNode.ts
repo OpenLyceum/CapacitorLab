@@ -9,12 +9,14 @@ import { DRAG_HANDLE_NODE_SETTINGS } from "../../../CapacitorLabConstants.js";
  * `DragHandleValueNode.java`.
  */
 
-import { DerivedProperty, Multilink, type TReadOnlyProperty } from "scenerystack/axon";
-import { toFixed } from "scenerystack/dot";
+import { DerivedProperty, Property, type TProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { type Range, toFixed } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
+import { Orientation, type PickRequired } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
-import { Node, Path, RichText, Text } from "scenerystack/scenery";
+import { Node, type NodeOptions, Path, RichText, Text } from "scenerystack/scenery";
 import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
+import { AccessibleSlider, type AccessibleSliderOptions } from "scenerystack/sun";
 import CapacitorLabColors from "../../../CapacitorLabColors.js";
 import { DRAG_HANDLE_ARROW_LENGTH } from "../../../CapacitorLabConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
@@ -26,26 +28,68 @@ const VALUE_FONT = new PhetFont(DRAG_HANDLE_NODE_SETTINGS.VALUE_FONT_SIZE);
 const ARROW_TOUCH_DILATION: number = DRAG_HANDLE_NODE_SETTINGS.ARROW_TOUCH_DILATION;
 const ARROW_MOUSE_DILATION: number = DRAG_HANDLE_NODE_SETTINGS.ARROW_MOUSE_DILATION;
 
+export type DragHandleArrowNodeOptions = {
+  /** What the handle adjusts. The Property it writes, in model units. */
+  valueProperty: TProperty<number>;
+  range: Range;
+
+  /** Converts the model value to the one that is displayed and spoken. */
+  toDisplayValue: (value: number) => number;
+
+  /** Spoken unit. */
+  unitsProperty: TReadOnlyProperty<string>;
+
+  ariaOrientation?: Orientation;
+} & PickRequired<NodeOptions, "accessibleName">;
+
+const AccessibleSliderNode = AccessibleSlider(Node, 0);
+
 /**
  * The grabbable arrow. Its head and tail are proportional to its length so the
  * three handles look like one family at their different sizes.
+ *
+ * To the keyboard and to assistive technology it is a slider: Right and Up
+ * increase the value whichever way the handle itself moves on screen, Shift makes
+ * the steps finer, Page Up/Down makes them coarser, and Home/End go to the ends.
+ * Pointer dragging follows the handle, so each owner adds its own DragListener.
  */
-export function createDragHandleArrow(length = DRAG_HANDLE_ARROW_LENGTH): ArrowNode {
-  const arrow = new ArrowNode(0, 0, length, 0, {
-    doubleHead: true,
-    headHeight: length / DRAG_HANDLE_NODE_SETTINGS.ARROW_HEAD_HEIGHT_FACTOR,
-    headWidth: length / 2,
-    tailWidth: length / DRAG_HANDLE_NODE_SETTINGS.ARROW_TAIL_WIDTH_FACTOR,
-    fill: CapacitorLabColors.dragHandleColorProperty,
-    stroke: CapacitorLabColors.boxStrokeColorProperty,
-    lineWidth: 1,
-    cursor: "pointer",
-  });
+export class DragHandleArrowNode extends AccessibleSliderNode {
+  public constructor(options: DragHandleArrowNodeOptions) {
+    const patternProperty = StringManager.getInstance().getPatternStrings().valueUnitsStringProperty;
 
-  // The arrow is thin; a larger target makes it grabbable on touch screens.
-  arrow.touchArea = arrow.localBounds.dilated(ARROW_TOUCH_DILATION);
-  arrow.mouseArea = arrow.localBounds.dilated(ARROW_MOUSE_DILATION);
-  return arrow;
+    const superOptions: AccessibleSliderOptions & NodeOptions = {
+      valueProperty: options.valueProperty,
+      enabledRangeProperty: new Property(options.range),
+      ariaOrientation: options.ariaOrientation ?? Orientation.HORIZONTAL,
+      pdomMapPDOMValue: options.toDisplayValue,
+      pdomCreateAriaValueText: (displayValue: number | null) =>
+        StringUtils.fillIn(patternProperty.value, {
+          value: toFixed(displayValue ?? 0, 1),
+          units: options.unitsProperty.value,
+        }),
+      pdomDependencies: [patternProperty, options.unitsProperty],
+      accessibleName: options.accessibleName,
+      cursor: "pointer",
+    };
+    super(superOptions);
+
+    const length = DRAG_HANDLE_ARROW_LENGTH;
+    this.addChild(
+      new ArrowNode(0, 0, length, 0, {
+        doubleHead: true,
+        headHeight: length / DRAG_HANDLE_NODE_SETTINGS.ARROW_HEAD_HEIGHT_FACTOR,
+        headWidth: length / 2,
+        tailWidth: length / DRAG_HANDLE_NODE_SETTINGS.ARROW_TAIL_WIDTH_FACTOR,
+        fill: CapacitorLabColors.dragHandleColorProperty,
+        stroke: CapacitorLabColors.boxStrokeColorProperty,
+        lineWidth: 1,
+      }),
+    );
+
+    // The arrow is thin; a larger target makes it grabbable on touch screens.
+    this.touchArea = this.localBounds.dilated(ARROW_TOUCH_DILATION);
+    this.mouseArea = this.localBounds.dilated(ARROW_MOUSE_DILATION);
+  }
 }
 
 /** The dashed line showing the extent the arrow adjusts. */
@@ -58,35 +102,6 @@ export function createDragHandleLine(length: number): Path {
       DRAG_HANDLE_NODE_SETTINGS.CREATE_DRAG_HANDLE_LINE_LINE_DASH_DASH,
     ],
   });
-}
-
-/** Give a keyboard drag handle slider semantics and an announced, localized value. */
-export function setDragHandleAccessibleValue(
-  arrow: Node,
-  valueProperty: TReadOnlyProperty<number>,
-  toDisplayValue: (value: number) => number,
-  min: number,
-  max: number,
-  unitsProperty: TReadOnlyProperty<string>,
-): void {
-  const patternProperty = StringManager.getInstance().getPatternStrings().valueUnitsStringProperty;
-  arrow.ariaRole = "slider";
-  // A slider role is not named from its inner text, so mirror the accessible name into aria-label.
-  // Callers set accessibleName before calling this.
-  arrow.ariaLabel = arrow.accessibleName;
-  arrow.setPDOMAttribute("aria-valuemin", toDisplayValue(min));
-  arrow.setPDOMAttribute("aria-valuemax", toDisplayValue(max));
-  Multilink.multilink(
-    [valueProperty, unitsProperty, patternProperty],
-    (value: number, units: string, pattern: string) => {
-      const displayValue = toDisplayValue(value);
-      arrow.setPDOMAttribute("aria-valuenow", displayValue);
-      arrow.setPDOMAttribute(
-        "aria-valuetext",
-        StringUtils.fillIn(pattern, { value: toFixed(displayValue, 1), units: units }),
-      );
-    },
-  );
 }
 
 /**

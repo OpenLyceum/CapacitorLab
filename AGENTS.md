@@ -61,14 +61,19 @@ A11y strings live under the `a11y` key of each locale JSON, read through `String
 | `tests/common/model/CLCalibration.test.ts` | unit tests |
 | `tests/common/model/Capacitor.test.ts` | unit tests |
 | `tests/common/model/circuit/circuits.test.ts` | unit tests |
+| `tests/common/model/eFieldDetector.test.ts` | detector and voltmeter readings by probe position |
+| `tests/common/model/physicsReference.test.ts` | the model against the Java sim's reference equations (`npm run test:physics`) |
 | `tests/common/model/screenModels.test.ts` | unit tests |
+| `tests/common/view/capacitorView.test.ts` | charge symbols and the drag handles' slider keys |
+| `tests/common/view/meters.test.ts` | detector arrows and scale, bar-meter scaling, dielectric-constant control |
+| `tests/common/view/screenLayout.test.ts` | every visible control lies inside `layoutBounds` |
 | `tests/preferences/capacitorLabQueryParameters.test.ts` | query-parameter defaults and the `dielectricCharges` value guard |
 | `tests/memory-leak.test.ts` | `describeDisposalLeaks` over the sim's disposables (shared harness `tests/helpers/memoryLeak.ts`) |
 | `tests/fuzz/fuzz.spec.ts` | template fuzz smoke (pointer + keyboard, `?ea`) — `npm run test:fuzz` |
 
 ## Commands
 
-`npm run test:physics` is the sim-specific suite. The other scripts are the fleet set in `.github/AGENTS.md`.
+`npm run test:physics` runs the reference-equation tests alone; `npm test` includes them. The other scripts are the fleet set in `.github/AGENTS.md`.
 
 ## Development notes
 
@@ -100,4 +105,4 @@ npm run test:fuzz:quick
 
 ## Compliance carve-outs
 
-- `test:physics`: runs `scripts/physics-check.ts`, which checks the model against values from the Java reference sim.
+- `test:physics`: runs `tests/common/model/physicsReference.test.ts`, which checks the model against values from the Java reference sim.

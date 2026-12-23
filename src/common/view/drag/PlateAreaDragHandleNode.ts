@@ -15,20 +15,15 @@ import { PLATE_AREA_DRAG_HANDLE_NODE_SETTINGS } from "../../../CapacitorLabConst
  * Ported from `drag/PlateAreaDragHandleNode.java` and its handler.
  */
 
-import { DerivedProperty, Multilink } from "scenerystack/axon";
-import { Vector2 } from "scenerystack/dot";
-import { DragListener, KeyboardDragListener, Node } from "scenerystack/scenery";
+import { DerivedProperty, Multilink, NumberProperty } from "scenerystack/axon";
+import { type Dimension3, Vector2 } from "scenerystack/dot";
+import { DragListener, Node } from "scenerystack/scenery";
 import { PLATE_WIDTH_RANGE } from "../../../CapacitorLabConstants.js";
 import { StringManager } from "../../../i18n/StringManager.js";
 import type { Capacitor } from "../../model/Capacitor.js";
 import type { CLModelViewTransform3D } from "../../model/CLModelViewTransform3D.js";
 import { metersSquaredToMillimetersSquared } from "../../model/UnitsUtils.js";
-import {
-  createDragHandleArrow,
-  createDragHandleLine,
-  DragHandleValueNode,
-  setDragHandleAccessibleValue,
-} from "./DragHandleNode.js";
+import { createDragHandleLine, DragHandleArrowNode, DragHandleValueNode } from "./DragHandleNode.js";
 
 const LINE_LENGTH: number = PLATE_AREA_DRAG_HANDLE_NODE_SETTINGS.LINE_LENGTH;
 
@@ -49,7 +44,22 @@ export class PlateAreaDragHandleNode extends Node {
     const line = createDragHandleLine(LINE_LENGTH);
     line.rotation = angle;
 
-    const arrow = createDragHandleArrow();
+    // The keyboard steps the plate's width, as the pointer does, but what is spoken
+    // is the area the label shows. The model exposes the plate size read-only, so
+    // the width gets a Property of its own, kept in step both ways.
+    const plateWidthProperty = new NumberProperty(capacitor.getPlateWidth());
+    plateWidthProperty.lazyLink((width: number) => capacitor.setPlateWidth(width));
+    capacitor.plateSizeProperty.lazyLink((size: Dimension3) => {
+      plateWidthProperty.value = size.width;
+    });
+
+    const arrow = new DragHandleArrowNode({
+      valueProperty: plateWidthProperty,
+      range: PLATE_WIDTH_RANGE,
+      toDisplayValue: (width: number) => metersSquaredToMillimetersSquared(width * width),
+      unitsProperty: strings.getCommonA11yStrings().squareMillimetersStringProperty,
+      accessibleName: strings.getCapacitorStrings().plateAreaStringProperty,
+    });
     arrow.rotation = angle;
     arrow.right = line.left - 2;
     arrow.top = line.bottom + 2;
@@ -85,30 +95,6 @@ export class PlateAreaDragHandleNode extends Node {
         drag: (event) => {
           const deltaView = this.globalToParentPoint(event.pointer.point).x - startPoint.x;
           setPlateWidth(startWidth + deltaView / cornerViewPerWidth);
-        },
-      }),
-    );
-
-    arrow.tagName = "div";
-    arrow.focusable = true;
-    arrow.accessibleName = strings.getCapacitorStrings().plateAreaStringProperty;
-    setDragHandleAccessibleValue(
-      arrow,
-      capacitor.plateAreaProperty,
-      metersSquaredToMillimetersSquared,
-      PLATE_WIDTH_RANGE.min ** 2,
-      PLATE_WIDTH_RANGE.max ** 2,
-      strings.getCommonA11yStrings().squareMillimetersStringProperty,
-    );
-    arrow.addInputListener(
-      new KeyboardDragListener({
-        // In model units, since this listener's deltas feed the model directly.
-        dragDelta: (PLATE_WIDTH_RANGE.max - PLATE_WIDTH_RANGE.min) / 20,
-        shiftDragDelta: (PLATE_WIDTH_RANGE.max - PLATE_WIDTH_RANGE.min) / 100,
-        drag: (_event, listener) => {
-          // Pulling the corner down-left grows the plate, so both axes push the
-          // same way.
-          setPlateWidth(capacitor.getPlateWidth() - listener.modelDelta.x + listener.modelDelta.y);
         },
       }),
     );
