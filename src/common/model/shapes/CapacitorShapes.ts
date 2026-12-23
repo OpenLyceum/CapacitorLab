@@ -12,15 +12,11 @@
  * Ported from `shapes/CapacitorShapeCreator.java`.
  */
 
-import { Shape } from "scenerystack/kite";
+import type { Vector2 } from "scenerystack/dot";
+import type { Shape } from "scenerystack/kite";
 import type { CapacitorLike } from "../CapacitorLike.js";
 import type { CLModelViewTransform3D } from "../CLModelViewTransform3D.js";
 import { BoxShapes } from "./BoxShapes.ts";
-
-/** Stand-in for "no shape at all" — contains nothing and intersects nothing. */
-function createEmptyShape(): Shape {
-  return new Shape();
-}
 
 export class CapacitorShapes {
   private readonly capacitor: CapacitorLike;
@@ -76,22 +72,6 @@ export class CapacitorShapes {
     );
   }
 
-  /** The part of the gap the dielectric fills. */
-  public createDielectricBetweenPlatesShape(): Shape {
-    if (this.capacitor.dielectricOffsetProperty.value >= this.capacitor.getPlateWidth()) {
-      return createEmptyShape();
-    }
-    return this.createDielectricShape().shapeIntersection(this.createBetweenPlatesShape());
-  }
-
-  /** The part of the gap the dielectric has vacated. */
-  public createAirBetweenPlatesShape(): Shape {
-    if (this.capacitor.dielectricOffsetProperty.value === 0) {
-      return createEmptyShape();
-    }
-    return this.createBetweenPlatesShape().shapeDifference(this.createDielectricBetweenPlatesShape());
-  }
-
   // ── Occluded variants, for probe hit-testing ────────────────────────────────
 
   public createTopPlateShapeOccluded(): Shape {
@@ -102,11 +82,36 @@ export class CapacitorShapes {
     return this.createBottomPlateShape().shapeDifference(this.createTopPlateShape());
   }
 
-  public createDielectricBetweenPlatesShapeOccluded(): Shape {
-    return this.createDielectricBetweenPlatesShape().shapeDifference(this.createTopPlateShape());
+  // ── Point tests, for the E-field probe ──────────────────────────────────────
+  // Each region is tested shape by shape instead of through one constructed
+  // outline: with the slab fully out, kite's difference of the gap and an empty
+  // shape is itself empty, which would leave the gap holding nothing at all.
+
+  /** Is a view-frame point in the visible part of the gap that the dielectric fills? */
+  public isPointInDielectricBetweenPlates(viewPoint: Vector2): boolean {
+    return this.isPointInVisibleGap(viewPoint) && this.isPointInInsertedDielectric(viewPoint);
   }
 
-  public createAirBetweenPlatesShapeOccluded(): Shape {
-    return this.createAirBetweenPlatesShape().shapeDifference(this.createTopPlateShape());
+  /** Is a view-frame point in the visible part of the gap that the dielectric has vacated? */
+  public isPointInAirBetweenPlates(viewPoint: Vector2): boolean {
+    return this.isPointInVisibleGap(viewPoint) && !this.isPointInInsertedDielectric(viewPoint);
+  }
+
+  private isPointInVisibleGap(viewPoint: Vector2): boolean {
+    return (
+      this.createBetweenPlatesShape().containsPoint(viewPoint) &&
+      !this.createTopPlateShapeOccluded().containsPoint(viewPoint)
+    );
+  }
+
+  /**
+   * A slab withdrawn past the plate's edge is out of the gap altogether, even
+   * though its projection still overlaps the gap's right-hand face.
+   */
+  private isPointInInsertedDielectric(viewPoint: Vector2): boolean {
+    return (
+      this.capacitor.dielectricOffsetProperty.value < this.capacitor.getPlateWidth() &&
+      this.createDielectricShape().containsPoint(viewPoint)
+    );
   }
 }

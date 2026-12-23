@@ -6,8 +6,8 @@
  * body and both probes, and the E-field detector's body and probe.
  *
  * The property clamps itself to the play area, so nothing here has to know about
- * bounds — and a window resize pushes stray objects back on screen without any
- * help from the view.
+ * the bounds — and a window resize pushes stray objects back on screen. Meter
+ * bodies also report their size, so that they stay wholly inside.
  *
  * Ported from `drag/WorldLocationDragHandler.java`.
  */
@@ -18,6 +18,14 @@ import { DragListener, KeyboardDragListener, type Node } from "scenerystack/scen
 import type { CLModelViewTransform3D } from "../../model/CLModelViewTransform3D.js";
 import type { WorldPositionProperty } from "../../model/WorldPositionProperty.js";
 
+export type WorldDraggableOptions = {
+  /**
+   * Keep the whole node in the play area rather than only its origin. For meter
+   * bodies, whose origin is a corner; a probe must be free to put its tip anywhere.
+   */
+  confineWholeNode?: boolean;
+};
+
 /**
  * Attaches pointer and keyboard dragging to `node`, and keeps its translation in
  * step with `positionProperty`.
@@ -27,6 +35,7 @@ export function makeWorldDraggable(
   positionProperty: WorldPositionProperty,
   modelViewTransform: CLModelViewTransform3D,
   accessibleName: TReadOnlyProperty<string>,
+  options?: WorldDraggableOptions,
 ): void {
   node.cursor = "pointer";
 
@@ -59,6 +68,10 @@ export function makeWorldDraggable(
       },
     }),
   );
+
+  if (options?.confineWholeNode) {
+    positionProperty.confineObject(() => modelViewTransform.viewToModelBounds(node.localBounds));
+  }
 
   positionProperty.link((position: Vector3) => {
     node.translation = modelViewTransform.modelToViewPosition(position);

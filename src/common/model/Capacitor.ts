@@ -282,6 +282,11 @@ export class Capacitor {
     if (plateWidth <= 0) {
       throw new Error(`plateWidth must be > 0: ${plateWidth}`);
     }
+    // Dimension3 compares by reference, so an unchanged width would still notify —
+    // and re-enter, when the caller is a Property that mirrors this one.
+    if (plateWidth === this.getPlateWidth()) {
+      return;
+    }
     this._plateSizeProperty.value = new Dimension3(plateWidth, this.getPlateHeight(), plateWidth);
   }
 
@@ -339,16 +344,12 @@ export class Capacitor {
 
   /** Is a model-frame point in the part of the gap the dielectric fills? */
   public isInsideDielectricBetweenPlates(point: Vector3): boolean {
-    return this.shapes
-      .createDielectricBetweenPlatesShapeOccluded()
-      .containsPoint(this.modelViewTransform.modelToViewPosition(point));
+    return this.shapes.isPointInDielectricBetweenPlates(this.modelViewTransform.modelToViewPosition(point));
   }
 
   /** Is a model-frame point in the part of the gap the dielectric has vacated? */
   public isInsideAirBetweenPlates(point: Vector3): boolean {
-    return this.shapes
-      .createAirBetweenPlatesShapeOccluded()
-      .containsPoint(this.modelViewTransform.modelToViewPosition(point));
+    return this.shapes.isPointInAirBetweenPlates(this.modelViewTransform.modelToViewPosition(point));
   }
 
   public reset(): void {

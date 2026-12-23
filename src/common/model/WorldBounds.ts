@@ -31,17 +31,22 @@ export class WorldBounds extends Property<Bounds2> {
   }
 
   /**
-   * The point inside the bounds nearest to `point`, keeping at least `margin`
-   * clear of every edge so a dragged object never sits flush against one. z is
-   * passed through: the bounds are a 2D projection and say nothing about depth.
+   * The point inside the bounds nearest to `point`, keeping at least
+   * `WORLD_DRAG_MARGIN` clear of every edge so a dragged object never sits flush
+   * against one. Given `objectBounds`, the extent of an object relative to that
+   * point, the whole object is kept inside too. z is passed through: the bounds
+   * are a 2D projection and say nothing about depth.
    */
-  public getClosest(point: Vector3, margin: number = WORLD_DRAG_MARGIN): Vector3 {
+  public getClosest(point: Vector3, objectBounds: Bounds2 = Bounds2.point(0, 0)): Vector3 {
     if (this.isEmpty()) {
       return point;
     }
     const bounds = this.value;
-    const x = Math.min(Math.max(point.x, bounds.minX + margin), bounds.maxX - margin);
-    const y = Math.min(Math.max(point.y, bounds.minY + margin), bounds.maxY - margin);
-    return new Vector3(x, y, point.z);
+    const margin = WORLD_DRAG_MARGIN;
+    const minX = Math.max(bounds.minX + margin, bounds.minX - objectBounds.minX);
+    const maxX = Math.min(bounds.maxX - margin, bounds.maxX - objectBounds.maxX);
+    const minY = Math.max(bounds.minY + margin, bounds.minY - objectBounds.minY);
+    const maxY = Math.min(bounds.maxY - margin, bounds.maxY - objectBounds.maxY);
+    return new Vector3(Math.max(Math.min(point.x, maxX), minX), Math.max(Math.min(point.y, maxY), minY), point.z);
   }
 }

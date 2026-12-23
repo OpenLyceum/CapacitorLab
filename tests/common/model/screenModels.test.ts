@@ -5,7 +5,7 @@
 
 import { Bounds2, Vector3 } from "scenerystack/dot";
 import { describe, expect, it } from "vitest";
-import { CAPACITANCE_RANGE } from "../../../src/CapacitorLabConstants.js";
+import { CAPACITANCE_RANGE, WORLD_DRAG_MARGIN } from "../../../src/CapacitorLabConstants.js";
 import { WorldBounds } from "../../../src/common/model/WorldBounds.js";
 import { WorldPositionProperty } from "../../../src/common/model/WorldPositionProperty.js";
 import { DielectricModel } from "../../../src/dielectric/model/DielectricModel.js";
@@ -51,6 +51,38 @@ describe("WorldBounds", () => {
 
     position.dispose();
     bounds.dispose();
+  });
+
+  it("clamps a position however it is written", () => {
+    const bounds = new WorldBounds();
+    bounds.value = new Bounds2(0, 0, 0.1, 0.05);
+    const position = new WorldPositionProperty(bounds, new Vector3(0.04, 0.03, 0));
+
+    position.value = new Vector3(1, -1, 0);
+    expect(position.value).toEqual(new Vector3(0.1 - WORLD_DRAG_MARGIN, WORLD_DRAG_MARGIN, 0));
+    position.set(new Vector3(-1, 1, 0));
+    expect(position.value).toEqual(new Vector3(WORLD_DRAG_MARGIN, 0.05 - WORLD_DRAG_MARGIN, 0));
+  });
+
+  it("pulls a position back in when the bounds shrink", () => {
+    const bounds = new WorldBounds();
+    bounds.value = new Bounds2(0, 0, 0.1, 0.1);
+    const position = new WorldPositionProperty(bounds, new Vector3(0.09, 0.09, 0));
+
+    bounds.value = new Bounds2(0, 0, 0.05, 0.05);
+    expect(position.value).toEqual(new Vector3(0.05 - WORLD_DRAG_MARGIN, 0.05 - WORLD_DRAG_MARGIN, 0));
+  });
+
+  it("keeps the whole of an object inside once its size is known", () => {
+    const bounds = new WorldBounds();
+    bounds.value = new Bounds2(0, 0, 0.1, 0.1);
+    const position = new WorldPositionProperty(bounds, new Vector3(0.09, 0.09, 0));
+
+    position.confineObject(() => new Bounds2(-0.01, 0, 0.02, 0.03));
+    expect(position.value.x).toBeCloseTo(0.08, 12);
+    expect(position.value.y).toBeCloseTo(0.07, 12);
+    position.value = new Vector3(0, 0, 0);
+    expect(position.value.x).toBeCloseTo(0.01, 12);
   });
 });
 
