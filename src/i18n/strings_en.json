@@ -135,6 +135,8 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "currentIndicator": "Show current arrows",
+    "currentIndicatorDescription": "Arrows on the wires show charge flowing while the capacitor charges or discharges."
   }
 }

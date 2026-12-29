@@ -3,6 +3,7 @@
  * under happy-dom, so this checks placement, not how long a translation runs.
  */
 
+import { BooleanProperty } from "scenerystack/axon";
 import { Bounds2, Vector3 } from "scenerystack/dot";
 import type { Node } from "scenerystack/scenery";
 import type { ScreenView } from "scenerystack/sim";
@@ -50,14 +51,20 @@ function showAllMeters(model: CapacitorLabModel): void {
   }
 }
 
+const arrowsVisibleProperty = new BooleanProperty(true);
+
 describe("controls stay on screen", () => {
   it.each([
     [
       "Introduction",
       () => new IntroductionModel(),
-      (model: IntroductionModel) => new IntroductionScreenView(model, options),
+      (model: IntroductionModel) => new IntroductionScreenView(model, arrowsVisibleProperty, options),
     ],
-    ["Dielectric", () => new DielectricModel(), (model: DielectricModel) => new DielectricScreenView(model, options)],
+    [
+      "Dielectric",
+      () => new DielectricModel(),
+      (model: DielectricModel) => new DielectricScreenView(model, arrowsVisibleProperty, options),
+    ],
   ] as const)("on %s, with the battery in or out", (_name, createModel, createView) => {
     const model = createModel();
     const view = createView(model as never);
@@ -71,7 +78,7 @@ describe("controls stay on screen", () => {
 
   it("on Multiple Capacitors, in all seven circuits, current arrows included", () => {
     const model = new MultipleCapacitorsModel();
-    const view = new MultipleCapacitorsScreenView(model, options);
+    const view = new MultipleCapacitorsScreenView(model, arrowsVisibleProperty, options);
     showAllMeters(model);
     for (const circuit of model.circuits) {
       model.currentCircuitProperty.value = circuit;
@@ -94,7 +101,7 @@ describe("controls stay on screen", () => {
 
   it("when a meter is dragged as far as it will go", () => {
     const model = new IntroductionModel();
-    const view = new IntroductionScreenView(model, options);
+    const view = new IntroductionScreenView(model, arrowsVisibleProperty, options);
     showAllMeters(model);
     const design = model.modelViewTransform.modelToViewBounds(model.worldBounds.value);
     expect(design).toBeInstanceOf(Bounds2);
@@ -108,5 +115,28 @@ describe("controls stay on screen", () => {
       }
       expect(offScreen(view, controls(view))).toEqual([]);
     }
+  });
+});
+
+describe("current arrows preference", () => {
+  it("hides the arrows on every screen and shows them again", () => {
+    const visibleProperty = new BooleanProperty(true);
+    const views = [
+      new IntroductionScreenView(new IntroductionModel(), visibleProperty, options),
+      new DielectricScreenView(new DielectricModel(), visibleProperty, options),
+      new MultipleCapacitorsScreenView(new MultipleCapacitorsModel(), visibleProperty, options),
+    ];
+    const drawnArrows = () =>
+      views.map(
+        (view) =>
+          visibleDescendants(view).filter(
+            (node) => node instanceof CurrentIndicatorNode && node.children.some((child) => child.visible),
+          ).length,
+      );
+    expect(drawnArrows()).toEqual([2, 2, 2]);
+    visibleProperty.value = false;
+    expect(drawnArrows()).toEqual([0, 0, 0]);
+    visibleProperty.value = true;
+    expect(drawnArrows()).toEqual([2, 2, 2]);
   });
 });

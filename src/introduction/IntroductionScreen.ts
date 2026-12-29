@@ -15,6 +15,7 @@ import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import CapacitorLabColors from "../CapacitorLabColors.js";
 import { createIntroductionIcon } from "../common/CapacitorLabScreenIcons.js";
+import type { CapacitorLabPreferencesModel } from "../preferences/CapacitorLabPreferencesModel.js";
 import { IntroductionModel } from "./model/IntroductionModel.js";
 import { IntroductionKeyboardHelpContent } from "./view/IntroductionKeyboardHelpContent.js";
 import { IntroductionScreenView } from "./view/IntroductionScreenView.js";
@@ -23,13 +24,13 @@ import { IntroductionScreenView } from "./view/IntroductionScreenView.js";
 type IntroductionScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class IntroductionScreen extends Screen<IntroductionModel, IntroductionScreenView> {
-  public constructor(options: IntroductionScreenOptions) {
+  public constructor(preferences: CapacitorLabPreferencesModel, options: IntroductionScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new IntroductionModel(),
       // View factory — receives the model instance
       (model) =>
-        new IntroductionScreenView(model, {
+        new IntroductionScreenView(model, preferences.currentIndicatorVisibleProperty, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<IntroductionScreenOptions, EmptySelfOptions, ScreenOptions>()(

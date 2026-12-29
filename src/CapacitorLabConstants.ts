@@ -513,6 +513,11 @@ export const MULTIPLE_CAPACITORS_SCREEN_VIEW_SETTINGS = {
 
 /** Settings for preferences/CapacitorLabPreferencesNode.ts. */
 export const CAPACITOR_LAB_PREFERENCES_NODE_SETTINGS = {
+  /** Control label font size (px). */
+  LABEL_FONT_SIZE: 14,
+  /** Font size (px) and line width (px) of the sentence that explains the control. */
+  DESCRIPTION_FONT_SIZE: 12,
+  DESCRIPTION_LINE_WRAP: 440,
   /** Header font size (px). */
   HEADER_FONT_SIZE: 18,
   /** Constructor spacing (px). */

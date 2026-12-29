@@ -44,6 +44,7 @@ export class MultipleCapacitorsCircuitNode extends Node {
     modelViewTransform: CLModelViewTransform3D,
     plateChargesVisibleProperty: TReadOnlyProperty<boolean>,
     eFieldVisibleProperty: TReadOnlyProperty<boolean>,
+    currentIndicatorVisibleProperty: TReadOnlyProperty<boolean>,
   ) {
     super();
 
@@ -93,8 +94,8 @@ export class MultipleCapacitorsCircuitNode extends Node {
 
     // One pair of arrows for the whole circuit, on the wires that leave the
     // battery's two terminals.
-    const topIndicator = new CurrentIndicatorNode(circuit, 0);
-    const bottomIndicator = new CurrentIndicatorNode(circuit, Math.PI);
+    const topIndicator = new CurrentIndicatorNode(circuit, 0, currentIndicatorVisibleProperty);
+    const bottomIndicator = new CurrentIndicatorNode(circuit, Math.PI, currentIndicatorVisibleProperty);
     this.currentIndicators = [topIndicator, bottomIndicator];
     this.addChild(topIndicator);
     this.addChild(bottomIndicator);

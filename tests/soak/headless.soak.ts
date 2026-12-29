@@ -24,23 +24,23 @@ import { describeHeadlessSoak } from "../helpers/headlessSoak.js";
 function buildSim() {
   const stringManager = StringManager.getInstance();
 
-  // Simulation-specific preferences (wire query-parameter defaults when any are added).
+  // Simulation-specific preferences (initial values from the query parameters).
   const simPreferences = new CapacitorLabPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
   const screens = [
-    new IntroductionScreen({
+    new IntroductionScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: stringManager.getScreenNames().introductionStringProperty,
       tandem: Tandem.ROOT.createTandem("introductionScreen"),
       backgroundColorProperty: CapacitorLabColors.backgroundColorProperty,
     }),
-    new DielectricScreen({
+    new DielectricScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: stringManager.getScreenNames().dielectricStringProperty,
       tandem: Tandem.ROOT.createTandem("dielectricScreen"),
       backgroundColorProperty: CapacitorLabColors.backgroundColorProperty,
     }),
-    new MultipleCapacitorsScreen({
+    new MultipleCapacitorsScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: stringManager.getScreenNames().multipleCapacitorsStringProperty,
       tandem: Tandem.ROOT.createTandem("multipleCapacitorsScreen"),

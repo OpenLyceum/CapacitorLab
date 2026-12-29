@@ -135,6 +135,8 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "currentIndicator": "Afficher les flèches de courant",
+    "currentIndicatorDescription": "Les flèches sur les fils montrent la charge qui circule pendant que le condensateur se charge ou se décharge."
   }
 }

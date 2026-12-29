@@ -1,3 +1,4 @@
+import type { TReadOnlyProperty } from "scenerystack/axon";
 import { SINGLE_CAPACITOR_SCREEN_VIEW_SETTINGS } from "../../CapacitorLabConstants.js";
 /**
  * SingleCapacitorScreenView.ts
@@ -50,7 +51,11 @@ export class SingleCapacitorScreenView extends CapacitorLabScreenView {
   private readonly circuitNode: SingleCapacitorCircuitNode;
   private readonly barMeterNodes: readonly BarMeterNode[];
 
-  public constructor(model: SingleCapacitorModel, options: SingleCapacitorScreenViewOptions) {
+  public constructor(
+    model: SingleCapacitorModel,
+    currentIndicatorVisibleProperty: TReadOnlyProperty<boolean>,
+    options: SingleCapacitorScreenViewOptions,
+  ) {
     super(model, options);
 
     const strings = StringManager.getInstance();
@@ -62,6 +67,7 @@ export class SingleCapacitorScreenView extends CapacitorLabScreenView {
       this.plateChargesVisibleProperty,
       this.eFieldVisibleProperty,
       this.dielectricChargeViewProperty,
+      currentIndicatorVisibleProperty,
       { dielectricVisible: options.dielectricVisible },
     );
     this.playAreaLayer.addChild(this.circuitNode);

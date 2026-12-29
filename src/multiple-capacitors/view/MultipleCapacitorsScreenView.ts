@@ -1,3 +1,4 @@
+import type { TReadOnlyProperty } from "scenerystack/axon";
 import { MULTIPLE_CAPACITORS_SCREEN_VIEW_SETTINGS } from "../../CapacitorLabConstants.js";
 /**
  * MultipleCapacitorsScreenView.ts
@@ -45,7 +46,11 @@ export class MultipleCapacitorsScreenView extends CapacitorLabScreenView {
   private readonly barMeterNodes: readonly BarMeterNode[];
   private readonly model: MultipleCapacitorsModel;
 
-  public constructor(model: MultipleCapacitorsModel, options?: ScreenViewOptions) {
+  public constructor(
+    model: MultipleCapacitorsModel,
+    currentIndicatorVisibleProperty: TReadOnlyProperty<boolean>,
+    options?: ScreenViewOptions,
+  ) {
     super(model, { ...options, screenSummaryContent: new MultipleCapacitorsScreenSummaryContent(model) });
 
     this.model = model;
@@ -60,6 +65,7 @@ export class MultipleCapacitorsScreenView extends CapacitorLabScreenView {
         model.modelViewTransform,
         this.plateChargesVisibleProperty,
         this.eFieldVisibleProperty,
+        currentIndicatorVisibleProperty,
       );
       circuitNodes.set(circuit, node);
       this.playAreaLayer.addChild(node);

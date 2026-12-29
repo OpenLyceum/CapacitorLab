@@ -15,6 +15,7 @@ import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import CapacitorLabColors from "../CapacitorLabColors.js";
 import { createDielectricIcon } from "../common/CapacitorLabScreenIcons.js";
+import type { CapacitorLabPreferencesModel } from "../preferences/CapacitorLabPreferencesModel.js";
 import { DielectricModel } from "./model/DielectricModel.js";
 import { DielectricKeyboardHelpContent } from "./view/DielectricKeyboardHelpContent.js";
 import { DielectricScreenView } from "./view/DielectricScreenView.js";
@@ -23,13 +24,13 @@ import { DielectricScreenView } from "./view/DielectricScreenView.js";
 type DielectricScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class DielectricScreen extends Screen<DielectricModel, DielectricScreenView> {
-  public constructor(options: DielectricScreenOptions) {
+  public constructor(preferences: CapacitorLabPreferencesModel, options: DielectricScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new DielectricModel(),
       // View factory — receives the model instance
       (model) =>
-        new DielectricScreenView(model, {
+        new DielectricScreenView(model, preferences.currentIndicatorVisibleProperty, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<DielectricScreenOptions, EmptySelfOptions, ScreenOptions>()(

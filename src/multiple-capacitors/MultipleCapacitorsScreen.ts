@@ -15,6 +15,7 @@ import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import CapacitorLabColors from "../CapacitorLabColors.js";
 import { createMultipleCapacitorsIcon } from "../common/CapacitorLabScreenIcons.js";
+import type { CapacitorLabPreferencesModel } from "../preferences/CapacitorLabPreferencesModel.js";
 import { MultipleCapacitorsModel } from "./model/MultipleCapacitorsModel.js";
 import { MultipleCapacitorsKeyboardHelpContent } from "./view/MultipleCapacitorsKeyboardHelpContent.js";
 import { MultipleCapacitorsScreenView } from "./view/MultipleCapacitorsScreenView.js";
@@ -23,13 +24,13 @@ import { MultipleCapacitorsScreenView } from "./view/MultipleCapacitorsScreenVie
 type MultipleCapacitorsScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class MultipleCapacitorsScreen extends Screen<MultipleCapacitorsModel, MultipleCapacitorsScreenView> {
-  public constructor(options: MultipleCapacitorsScreenOptions) {
+  public constructor(preferences: CapacitorLabPreferencesModel, options: MultipleCapacitorsScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () => new MultipleCapacitorsModel(),
       // View factory — receives the model instance
       (model) =>
-        new MultipleCapacitorsScreenView(model, {
+        new MultipleCapacitorsScreenView(model, preferences.currentIndicatorVisibleProperty, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<MultipleCapacitorsScreenOptions, EmptySelfOptions, ScreenOptions>()(

@@ -23,7 +23,7 @@ model. The project is AGPL-3.0-or-later and is not an official PhET product.
 - `src/introduction/` and `src/dielectric/` — two configurations of the shared single-capacitor model/view.
 - `src/multiple-capacitors/` — seven selectable networks with independent capacitor controls.
 - `src/i18n/` — English, Spanish, and French strings with compile-time shape parity.
-- `src/preferences/capacitorLabQueryParameters.ts` — startup presets for the view toggles (`plateCharges`, `eFieldLines`, `dielectricCharges`), read by `CapacitorLabScreenView`.
+- `src/preferences/capacitorLabQueryParameters.ts` — startup presets for the view toggles (`plateCharges`, `eFieldLines`, `dielectricCharges`), read by `CapacitorLabScreenView`, and the `currentIndicator` preference (current arrows on the wires).
 - `doc/model.md` — equations and modeling assumptions.
 - `doc/implementation-notes.md` — projection, shapes-in-model rationale, and screen differences.
 - `tests/common/model/` — physics and circuit regression suite.

@@ -11,6 +11,7 @@ describe("capacitorLabQueryParameters", () => {
   it("defaults to the original sim's opening view", () => {
     expect(capacitorLabQueryParameters.plateCharges).toBe(PLATE_CHARGES_VISIBLE);
     expect(capacitorLabQueryParameters.eFieldLines).toBe(EFIELD_VISIBLE);
+    expect(capacitorLabQueryParameters.currentIndicator).toBe(true);
     expect(capacitorLabQueryParameters.dielectricCharges).toBe(DielectricChargeView.TOTAL);
   });
 

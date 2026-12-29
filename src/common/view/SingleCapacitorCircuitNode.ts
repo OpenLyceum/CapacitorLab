@@ -45,6 +45,7 @@ export class SingleCapacitorCircuitNode extends Node {
     plateChargeVisibleProperty: TReadOnlyProperty<boolean>,
     eFieldVisibleProperty: TReadOnlyProperty<boolean>,
     dielectricChargeViewProperty: TReadOnlyProperty<DielectricChargeViewValue>,
+    currentIndicatorVisibleProperty: TReadOnlyProperty<boolean>,
     options: SingleCapacitorCircuitNodeOptions,
   ) {
     super();
@@ -66,8 +67,8 @@ export class SingleCapacitorCircuitNode extends Node {
 
     // The two arrows point opposite ways, so together they read as charge going
     // round the loop rather than piling up at one end.
-    const topCurrentIndicator = new CurrentIndicatorNode(circuit, 0);
-    const bottomCurrentIndicator = new CurrentIndicatorNode(circuit, Math.PI);
+    const topCurrentIndicator = new CurrentIndicatorNode(circuit, 0, currentIndicatorVisibleProperty);
+    const bottomCurrentIndicator = new CurrentIndicatorNode(circuit, Math.PI, currentIndicatorVisibleProperty);
     this.currentIndicators = [topCurrentIndicator, bottomCurrentIndicator];
 
     const batteryConnectionButton = new BatteryConnectionButton(circuit);

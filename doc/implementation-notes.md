@@ -57,8 +57,9 @@ the control column. Model units remain metres throughout.
 ## Query parameters
 
 Declared and documented in `src/preferences/capacitorLabQueryParameters.ts`; all are `public`.
-Each one presets a control that already sits in the play area, so none is a Preferences
-entry (`CapacitorLabPreferencesModel` stays empty). `CapacitorLabScreenView` reads them as
+`currentIndicator` is a preference (Preferences → Simulation), because the play area has no
+control for the current arrows; it applies at once on every screen, and Reset All leaves it
+alone. The others preset play-area controls: `CapacitorLabScreenView` reads them as
 the initial values of its view Properties, so they apply to every screen and Reset All
 returns to them.
 
@@ -66,6 +67,7 @@ returns to them.
 |---|---|---|
 | `plateCharges` | boolean (`true`, `PLATE_CHARGES_VISIBLE`) | View panel → Plate charges |
 | `eFieldLines` | boolean (`false`, `EFIELD_VISIBLE`) | View panel → Electric field lines |
+| `currentIndicator` | boolean (`true`) | Preferences → Show current arrows |
 | `dielectricCharges` | `none` \| `total` \| `excess` (`total`) | Dielectric screen's dielectric-charge radio buttons |
 
 ## Accessibility

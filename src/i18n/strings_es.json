@@ -135,6 +135,8 @@
     }
   },
   "preferences": {
-    "title": "Simulación"
+    "title": "Simulación",
+    "currentIndicator": "Mostrar las flechas de corriente",
+    "currentIndicatorDescription": "Las flechas en los cables muestran la carga que fluye mientras el condensador se carga o se descarga."
   }
 }

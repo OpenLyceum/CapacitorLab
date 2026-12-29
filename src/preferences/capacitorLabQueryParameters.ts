@@ -11,7 +11,7 @@
  * 2. If it should also be user-editable at runtime, surface it as a preference
  *    in CapacitorLabPreferencesModel (initialize that Property from this query parameter).
  *
- * All three parameters below set the initial state of a control that already
+ * `currentIndicator` is the initial value of a preference. The other three set the initial state of a control that already
  * sits in the play area (the View panel and the Dielectric screen's charge
  * radio buttons), so they are startup-only rather than preferences. Reset All
  * returns each control to the value given here.
@@ -60,6 +60,17 @@ const capacitorLabQueryParameters = QueryStringMachine.getAll({
     type: "string",
     defaultValue: DielectricChargeView.TOTAL,
     validValues: DIELECTRIC_CHARGE_VIEW_VALUES,
+    public: true,
+  },
+  /**
+   * Whether arrows on the wires show current while the charge on the plates
+   * changes. On by default. Turn it off to have students predict which way
+   * charge moves, or whether it keeps flowing, before showing the answer. Also
+   * in Preferences → Simulation, since the play area has no control for it.
+   */
+  currentIndicator: {
+    type: "boolean",
+    defaultValue: true,
     public: true,
   },
 });
